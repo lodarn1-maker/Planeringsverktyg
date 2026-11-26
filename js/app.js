@@ -36,6 +36,7 @@
 
     // Tillstånd för öppet Aktivitetskort (Modal 1)
     currentModalActivityId: null,
+    currentModalTermDraft: 'ht',
     isMultiActivityDraft: false,
     selectedLabelIdDraft: 'tradition',
     selectedStatusDraft: 'planned',
@@ -67,13 +68,26 @@
     libraryYearFilter: 'all',
     librarySortBy: 'date_desc', // 'date_desc' | 'date_asc' | 'name_asc' | 'name_desc'
 
-    // Tillstånd för flytande "+"-meny (FAB) i läsårsplaneringen
+    // Tillstånd för flytande "+"-meny (FAB) & utskriftsformat-meny i läsårsplaneringen
     isFabMenuOpen: false,
+    isPrintMenuOpen: false,
+
+    // Tillstånd för Samlad skolvy (Etapp 3, C2)
+    isSchoolOverviewOpen: false,
+    schoolOverviewAcademicYear: '2026/2027',
+    schoolOverviewTermMode: 'ht', // 'ht' | 'vt' | 'full'
+    schoolOverviewEnabledPlanIds: new Set(),
+    schoolOverviewController: null,
 
     // Tillstånd för övriga modaler
     editingRowId: null,
     editingPlanId: null,
     duplicatingPlanId: null,
+    dupDraft: null,
+    dupCreatedPlanId: null,
+    dupAutoSuggestedName: '',
+    copyModalDraftSnapshot: null,
+    copyModalSubActivities: [],
     pendingReopenActivityAfterPin: false
   };
 
@@ -120,6 +134,7 @@
     els.activePlanYearPill = document.getElementById('active-plan-year-pill');
     els.btnTermHt = document.getElementById('btn-term-ht');
     els.btnTermVt = document.getElementById('btn-term-vt');
+    els.btnTermFull = document.getElementById('btn-term-full');
     els.termSummaryPill = document.getElementById('term-summary-pill');
     els.btnViewOverview = document.getElementById('btn-view-overview');
     els.btnViewList = document.getElementById('btn-view-list');
@@ -127,6 +142,7 @@
     // Vy A: Skolans startsida (Dashboard med läsårsplaneringar)
     els.viewSchoolDashboard = document.getElementById('view-school-dashboard');
     els.plansQuotaBadge = document.getElementById('plans-quota-badge');
+    els.btnOpenSchoolOverview = document.getElementById('btn-open-school-overview');
     els.btnOpenSchoolCalendar = document.getElementById('btn-open-school-calendar');
     els.selectPlanSort = document.getElementById('select-plan-sort');
     els.btnCreatePlan = document.getElementById('btn-create-plan');
@@ -145,7 +161,36 @@
     els.inputPlanSearch = document.getElementById('input-plan-search');
     els.btnClearPlanSearch = document.getElementById('btn-clear-plan-search');
     els.planSearchHitCounter = document.getElementById('plan-search-hit-counter');
+    els.planPrintMenuWrap = document.getElementById('plan-print-menu-wrap');
     els.btnPrintPlan = document.getElementById('btn-print-plan');
+    els.planPrintMenu = document.getElementById('plan-print-menu');
+    els.btnPrintPlanA4 = document.getElementById('btn-print-plan-a4');
+    els.btnPrintPlanA3 = document.getElementById('btn-print-plan-a3');
+    els.btnPreviewPlanA3 = document.getElementById('btn-preview-plan-a3');
+
+    // Modal 14: Förhandsgranskning av A3-affisch
+    els.a3PreviewModalBackdrop = document.getElementById('a3-preview-modal-backdrop');
+    els.btnCloseA3Preview = document.getElementById('btn-close-a3-preview');
+    els.a3PreviewStage = document.getElementById('a3-preview-stage');
+    els.btnCancelA3Preview = document.getElementById('btn-cancel-a3-preview');
+    els.btnPrintFromA3Preview = document.getElementById('btn-print-from-a3-preview');
+
+    // Vy D: Samlad skolvy (C2)
+    els.viewSchoolOverview = document.getElementById('view-school-overview');
+    els.btnCloseSchoolOverview = document.getElementById('btn-close-school-overview');
+    els.selectSoAcademicYear = document.getElementById('select-so-academic-year');
+    els.btnSoTermHt = document.getElementById('btn-so-term-ht');
+    els.btnSoTermVt = document.getElementById('btn-so-term-vt');
+    els.btnSoTermFull = document.getElementById('btn-so-term-full');
+    els.soLayersBar = document.getElementById('so-layers-bar');
+    els.soSummaryBar = document.getElementById('so-summary-bar');
+    els.btnSoScrollCurrentWeek = document.getElementById('btn-so-scroll-current-week');
+    els.soMonthJumpPills = document.getElementById('so-month-jump-pills');
+    els.btnSoScrollLeft = document.getElementById('btn-so-scroll-left');
+    els.btnSoScrollRight = document.getElementById('btn-so-scroll-right');
+    els.soTimelineScrollContainer = document.getElementById('so-timeline-scroll-container');
+    els.soTimelineThead = document.getElementById('so-timeline-thead');
+    els.soTimelineTbody = document.getElementById('so-timeline-tbody');
 
     // Vy C: Separat sökbart Filbibliotek (Huvudvy eller Modal-överlägg)
     els.viewFileLibrary = document.getElementById('view-file-library');
@@ -259,6 +304,9 @@
     // Redigeringsläge i Aktivitetskort
     els.activityEditForm = document.getElementById('activity-edit-form');
     els.activityModalTitle = document.getElementById('activity-modal-title');
+    els.createTemplateBar = document.getElementById('create-template-bar');
+    els.selectActivityTemplate = document.getElementById('select-activity-template');
+    els.btnOpenManageTemplates = document.getElementById('btn-open-manage-templates');
     els.chkIsMultiActivity = document.getElementById('chk-is-multi-activity');
     els.labelActTitle = document.getElementById('label-act-title');
     els.inputActTitle = document.getElementById('input-act-title');
@@ -269,6 +317,9 @@
     els.selectActRow = document.getElementById('select-act-row');
     els.labelActResponsible = document.getElementById('label-act-responsible');
     els.inputActResponsible = document.getElementById('input-act-responsible');
+
+    els.groupActTerm = document.getElementById('group-act-term');
+    els.selectActTerm = document.getElementById('select-act-term');
 
     els.labelExecWeekText = document.getElementById('label-exec-week-text');
     els.selectActExecWeek = document.getElementById('select-act-exec-week');
@@ -325,6 +376,7 @@
 
     els.btnDeleteActivity = document.getElementById('btn-delete-activity');
     els.btnOpenCopyActivity = document.getElementById('btn-open-copy-activity');
+    els.btnOpenSaveTemplate = document.getElementById('btn-open-save-template');
     els.btnCancelActivity = document.getElementById('btn-cancel-activity');
     els.btnSaveActivity = document.getElementById('btn-save-activity');
 
@@ -368,14 +420,34 @@
     els.btnCancelPlan = document.getElementById('btn-cancel-plan');
     els.btnSavePlan = document.getElementById('btn-save-plan');
 
-    // Modal 6: Duplicera läsårsplanering
+    // Modal 6: Smart duplicering av läsårsplanering (B1a)
     els.duplicatePlanModalBackdrop = document.getElementById('duplicate-plan-modal-backdrop');
+    els.duplicatePlanModal = document.getElementById('duplicate-plan-modal');
+    els.duplicatePlanModalTitle = document.getElementById('duplicate-plan-modal-title');
+    els.dupModalSubtitle = document.getElementById('dup-modal-subtitle');
+    els.dupStepOptions = document.getElementById('dup-step-options');
     els.duplicatePlanForm = document.getElementById('duplicate-plan-form');
     els.inputDupPlanName = document.getElementById('input-dup-plan-name');
     els.selectDupAcademicYear = document.getElementById('select-dup-academic-year');
+    els.radioDupDateShift = document.getElementById('radio-dup-date-shift');
+    els.radioDupDateClear = document.getElementById('radio-dup-date-clear');
+    els.chkDupResetChecklists = document.getElementById('chk-dup-reset-checklists');
+    els.chkDupIncludeAttachments = document.getElementById('chk-dup-include-attachments');
     els.dupPlanError = document.getElementById('dup-plan-error');
     els.btnCloseDuplicateModal = document.getElementById('btn-close-duplicate-modal');
     els.btnCancelDuplicate = document.getElementById('btn-cancel-duplicate');
+    els.btnDupNextOrSubmit = document.getElementById('btn-dup-next-or-submit');
+    els.dupStepReview = document.getElementById('dup-step-review');
+    els.dupReviewSummaryBar = document.getElementById('dup-review-summary-bar');
+    els.dupReviewList = document.getElementById('dup-review-list');
+    els.dupReviewError = document.getElementById('dup-review-error');
+    els.btnDupBackToOptions = document.getElementById('btn-dup-back-to-options');
+    els.btnDupConfirmCreate = document.getElementById('btn-dup-confirm-create');
+    els.dupStepSummary = document.getElementById('dup-step-summary');
+    els.dupResultTitle = document.getElementById('dup-result-title');
+    els.dupResultSummaryText = document.getElementById('dup-result-summary-text');
+    els.btnDupCloseSummary = document.getElementById('btn-dup-close-summary');
+    els.btnDupOpenNewPlan = document.getElementById('btn-dup-open-new-plan');
 
     // Modal 7: Lägg till ny skola på startsidan
     els.newSchoolModalBackdrop = document.getElementById('new-school-modal-backdrop');
@@ -410,15 +482,48 @@
     els.btnCancelLibraryPicker = document.getElementById('btn-cancel-library-picker');
     els.btnConfirmLibraryPicker = document.getElementById('btn-confirm-library-picker');
 
-    // Modal 10: Kopiera aktivitet till annan planering
+    // Modal 10: Kopiera aktivitet till annan planering (B1b)
     els.copyActivityModalBackdrop = document.getElementById('copy-activity-modal-backdrop');
     els.btnCloseCopyActivity = document.getElementById('btn-close-copy-activity');
     els.copyActivityForm = document.getElementById('copy-activity-form');
     els.copyActivityNameDisplay = document.getElementById('copy-activity-name-display');
     els.selectCopyTargetPlan = document.getElementById('select-copy-target-plan');
+    els.copyPlacementSection = document.getElementById('copy-placement-section');
+    els.copyYearShiftPill = document.getElementById('copy-year-shift-pill');
+    els.selectCopyTargetTerm = document.getElementById('select-copy-target-term');
+    els.labelCopyExecWeek = document.getElementById('label-copy-exec-week');
+    els.selectCopyExecWeek = document.getElementById('select-copy-exec-week');
+    els.groupCopyEndWeek = document.getElementById('group-copy-end-week');
+    els.selectCopyEndWeek = document.getElementById('select-copy-end-week');
+    els.selectCopyPlanWeek = document.getElementById('select-copy-plan-week');
+    els.groupCopyExactDate = document.getElementById('group-copy-exact-date');
+    els.inputCopyExactDate = document.getElementById('input-copy-exact-date');
+    els.btnClearCopyDate = document.getElementById('btn-clear-copy-date');
+    els.copyThemeSubsNote = document.getElementById('copy-theme-subs-note');
+    els.copyCalendarWarning = document.getElementById('copy-calendar-warning');
+    els.chkCopyResetChecklist = document.getElementById('chk-copy-reset-checklist');
+    els.chkCopyIncludeAttachments = document.getElementById('chk-copy-include-attachments');
     els.copyActivityError = document.getElementById('copy-activity-error');
     els.btnCancelCopyActivity = document.getElementById('btn-cancel-copy-activity');
     els.btnConfirmCopyActivity = document.getElementById('btn-confirm-copy-activity');
+
+    // Modal 12: Spara aktivitet som mall (B3)
+    els.saveTemplateModalBackdrop = document.getElementById('save-template-modal-backdrop');
+    els.btnCloseSaveTemplate = document.getElementById('btn-close-save-template');
+    els.saveTemplateForm = document.getElementById('save-template-form');
+    els.inputTemplateName = document.getElementById('input-template-name');
+    els.saveTemplateAttachWrap = document.getElementById('save-template-attach-wrap');
+    els.chkTemplateIncludeAttachments = document.getElementById('chk-template-include-attachments');
+    els.saveTemplateAttachCount = document.getElementById('save-template-attach-count');
+    els.saveTemplateError = document.getElementById('save-template-error');
+    els.btnCancelSaveTemplate = document.getElementById('btn-cancel-save-template');
+    els.btnConfirmSaveTemplate = document.getElementById('btn-confirm-save-template');
+
+    // Modal 13: Hantera skolans aktivitetsmallar (B3)
+    els.manageTemplatesModalBackdrop = document.getElementById('manage-templates-modal-backdrop');
+    els.btnCloseManageTemplates = document.getElementById('btn-close-manage-templates');
+    els.manageTemplatesList = document.getElementById('manage-templates-list');
+    els.btnFooterCloseManageTemplates = document.getElementById('btn-footer-close-manage-templates');
 
     // Modal 11: Skolans läsårstider, lov & studiedagar (C1)
     els.schoolCalendarModalBackdrop = document.getElementById('school-calendar-modal-backdrop');
@@ -509,14 +614,18 @@
         // Om vi är inne i en läsårsplanering och Filbiblioteket är öppet som överlägg:
         // stäng bara överlägget så att man är direkt tillbaka i planeringen på exakt samma ställe!
         closeFileLibraryOverlay();
-      } else if (appState.isFileLibraryOpen || appState.currentPlanId) {
+      } else if (
+        appState.isFileLibraryOpen ||
+        appState.currentPlanId ||
+        appState.isSchoolOverviewOpen
+      ) {
         returnToSchoolDashboard();
       }
     });
 
     // Flik 2: [ Filbibliotek (antal) ]
     els.btnNavFileLibrary.addEventListener('click', () => {
-      const activePlan = getActivePlan();
+      const activePlan = !appState.isSchoolOverviewOpen ? getActivePlan() : null;
       if (activePlan) {
         // Inifrån en öppnad läsårsplanering: öppna Filbiblioteket som rymligt överläggsfönster (modal)
         // föröppnat på den aktuella planeringens mapp utan att kasta bort användaren från planeringen!
@@ -531,7 +640,8 @@
           closeFileLibraryOverlay();
         }
       } else {
-        // Från skolans startsida (planeringsöversikten): visa Filbiblioteket som huvudvy
+        // Från skolans startsida eller samlad skolvy: visa Filbiblioteket som huvudvy
+        appState.isSchoolOverviewOpen = false;
         if (appState.isFileLibraryOpen) {
           appState.libraryFolderYear = null;
           appState.libraryFolderPlanId = null;
@@ -700,7 +810,22 @@
     });
 
     els.btnCreatePlan.addEventListener('click', () => openPlanModal(null));
+    els.btnOpenSchoolOverview.addEventListener('click', () => openSchoolOverview());
     els.btnOpenSchoolCalendar.addEventListener('click', () => openSchoolCalendarModal());
+
+    // --- Samlad skolvy (C2) ---
+    els.btnCloseSchoolOverview.addEventListener('click', () => returnToSchoolDashboard());
+    els.selectSoAcademicYear.addEventListener('change', handleSchoolOverviewYearChange);
+    els.btnSoTermHt.addEventListener('click', () => switchSchoolOverviewTerm('ht'));
+    els.btnSoTermVt.addEventListener('click', () => switchSchoolOverviewTerm('vt'));
+    els.btnSoTermFull.addEventListener('click', () => switchSchoolOverviewTerm('full'));
+    els.btnSoScrollCurrentWeek.addEventListener('click', handleSchoolOverviewScrollCurrentWeek);
+    els.btnSoScrollLeft.addEventListener('click', () => {
+      els.soTimelineScrollContainer.scrollBy({ left: -450, behavior: 'smooth' });
+    });
+    els.btnSoScrollRight.addEventListener('click', () => {
+      els.soTimelineScrollContainer.scrollBy({ left: 450, behavior: 'smooth' });
+    });
 
     els.btnEditSchoolInfo.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -743,23 +868,29 @@
     });
     els.planForm.addEventListener('submit', handlePlanFormSubmit);
 
-    // --- Duplicera planering-modal ---
+    // --- Duplicera planering-modal (B1a: Steg A, B & C) ---
     els.btnCloseDuplicateModal.addEventListener('click', closeDuplicatePlanModal);
     els.btnCancelDuplicate.addEventListener('click', closeDuplicatePlanModal);
     els.duplicatePlanModalBackdrop.addEventListener('click', (e) => {
       if (e.target === els.duplicatePlanModalBackdrop) closeDuplicatePlanModal();
     });
+    els.selectDupAcademicYear.addEventListener('change', handleDupAcademicYearChange);
     els.duplicatePlanForm.addEventListener('submit', handleDuplicatePlanSubmit);
+    els.btnDupBackToOptions.addEventListener('click', showDupOptionsStep);
+    els.btnDupConfirmCreate.addEventListener('click', handleDuplicateReviewConfirm);
+    els.btnDupCloseSummary.addEventListener('click', closeDuplicatePlanModal);
+    els.btnDupOpenNewPlan.addEventListener('click', handleDupOpenCreatedPlan);
 
-    // --- Terminsväljare inne i en öppnad planering (Årtal beräknas automatiskt ur planeringens läsår) ---
+    // --- Terminsväljare inne i en öppnad planering (HT / VT / Hela läsåret) ---
     els.btnTermHt.addEventListener('click', () => switchTerm('ht'));
     els.btnTermVt.addEventListener('click', () => switchTerm('vt'));
+    els.btnTermFull.addEventListener('click', () => switchTerm('full'));
 
     // --- Vy-växlare (Översiktsvy vs Listvy) ---
     els.btnViewOverview.addEventListener('click', () => switchView('overview'));
     els.btnViewList.addEventListener('click', () => switchView('list'));
 
-    // --- Sök- och ansvarigfilter + A4-utskrift inne i en planering (Steg 3) ---
+    // --- Sök- och ansvarigfilter + Utskriftsval (A4 / A3 Liggande) inne i en planering ---
     els.inputPlanSearch.addEventListener('input', (e) => {
       appState.planSearchQuery = e.target.value;
       els.btnClearPlanSearch.hidden = !appState.planSearchQuery;
@@ -780,7 +911,31 @@
       els.inputPlanSearch.focus();
     });
 
-    els.btnPrintPlan.addEventListener('click', handlePrintCurrentPlan);
+    els.btnPrintPlan.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePlanPrintMenu();
+    });
+    els.btnPrintPlanA4.addEventListener('click', () => {
+      closePlanPrintMenu();
+      handlePrintCurrentPlanA4();
+    });
+    els.btnPrintPlanA3.addEventListener('click', () => {
+      closePlanPrintMenu();
+      handlePrintCurrentPlanA3();
+    });
+    els.btnPreviewPlanA3.addEventListener('click', () => {
+      closePlanPrintMenu();
+      openA3PosterPreviewModal();
+    });
+    els.btnCloseA3Preview.addEventListener('click', closeA3PosterPreviewModal);
+    els.btnCancelA3Preview.addEventListener('click', closeA3PosterPreviewModal);
+    els.a3PreviewModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === els.a3PreviewModalBackdrop) closeA3PosterPreviewModal();
+    });
+    els.btnPrintFromA3Preview.addEventListener('click', () => {
+      closeA3PosterPreviewModal();
+      handlePrintCurrentPlanA3();
+    });
 
     // --- Horisontell scroll-navigering & "Denna vecka"-hopp i Översiktsvy ---
     els.btnScrollCurrentWeek.addEventListener('click', scrollToCurrentWeek);
@@ -824,7 +979,7 @@
       }
     });
 
-    // Stäng FAB-popup vid klick utanför
+    // Stäng FAB-popup & utskriftsmeny vid klick utanför
     document.addEventListener('click', (e) => {
       if (
         appState.isFabMenuOpen &&
@@ -832,6 +987,13 @@
         !els.fabContainer.contains(e.target)
       ) {
         closeFabMenu();
+      }
+      if (
+        appState.isPrintMenuOpen &&
+        els.planPrintMenuWrap &&
+        !els.planPrintMenuWrap.contains(e.target)
+      ) {
+        closePlanPrintMenu();
       }
     });
 
@@ -862,6 +1024,7 @@
     });
 
     els.chkIsMultiActivity.addEventListener('change', handleMultiActivityToggle);
+    els.selectActTerm.addEventListener('change', handleModalTermSelectChange);
 
     els.selectActExecWeek.addEventListener('change', handleExecWeekChange);
     els.selectActEndWeek.addEventListener('change', handleEndWeekChange);
@@ -912,6 +1075,9 @@
     });
     els.btnDeleteActivity.addEventListener('click', handleDeleteActivity);
     els.btnOpenCopyActivity.addEventListener('click', openCopyActivityModal);
+    els.btnOpenSaveTemplate.addEventListener('click', openSaveTemplateModal);
+    els.selectActivityTemplate.addEventListener('change', handleActivityTemplateSelectChange);
+    els.btnOpenManageTemplates.addEventListener('click', openManageTemplatesModal);
 
     // Filuppladdning & hämta från Filbiblioteket (Välj fil från datorn + Hämta från Filbiblioteket + Dra-och-släpp)
     els.btnSelectFiles.addEventListener('click', (e) => {
@@ -1049,13 +1215,37 @@
     });
     els.btnConfirmLibraryPicker.addEventListener('click', handleConfirmLibraryPicker);
 
-    // --- Modal 10: Kopiera aktivitet till annan planering ---
+    // --- Modal 10: Kopiera aktivitet till annan planering (B1b) ---
     els.btnCloseCopyActivity.addEventListener('click', closeCopyActivityModal);
     els.btnCancelCopyActivity.addEventListener('click', closeCopyActivityModal);
     els.copyActivityModalBackdrop.addEventListener('click', (e) => {
       if (e.target === els.copyActivityModalBackdrop) closeCopyActivityModal();
     });
+    els.selectCopyTargetPlan.addEventListener('change', populateCopyPlacementForSelectedTarget);
+    els.selectCopyTargetTerm.addEventListener('change', handleCopyTargetTermChange);
+    els.selectCopyExecWeek.addEventListener('change', handleCopyExecWeekChange);
+    els.selectCopyEndWeek.addEventListener('change', handleCopyEndWeekChange);
+    els.inputCopyExactDate.addEventListener('change', handleCopyExactDateChange);
+    els.btnClearCopyDate.addEventListener('click', () => {
+      els.inputCopyExactDate.value = '';
+      updateCopyCalendarWarning();
+    });
     els.copyActivityForm.addEventListener('submit', handleCopyActivitySubmit);
+
+    // --- Modal 12: Spara aktivitet som mall (B3) ---
+    els.btnCloseSaveTemplate.addEventListener('click', closeSaveTemplateModal);
+    els.btnCancelSaveTemplate.addEventListener('click', closeSaveTemplateModal);
+    els.saveTemplateModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === els.saveTemplateModalBackdrop) closeSaveTemplateModal();
+    });
+    els.saveTemplateForm.addEventListener('submit', handleSaveTemplateSubmit);
+
+    // --- Modal 13: Hantera aktivitetsmallar (B3) ---
+    els.btnCloseManageTemplates.addEventListener('click', closeManageTemplatesModal);
+    els.btnFooterCloseManageTemplates.addEventListener('click', closeManageTemplatesModal);
+    els.manageTemplatesModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === els.manageTemplatesModalBackdrop) closeManageTemplatesModal();
+    });
 
     // --- Modal 11: Skolans läsårstider, lov & studiedagar (C1) ---
     els.btnCloseSchoolCalendar.addEventListener('click', closeSchoolCalendarModal);
@@ -1080,6 +1270,9 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!els.filePreviewModalBackdrop.hidden) closeFilePreviewModal();
+        else if (!els.a3PreviewModalBackdrop.hidden) closeA3PosterPreviewModal();
+        else if (!els.saveTemplateModalBackdrop.hidden) closeSaveTemplateModal();
+        else if (!els.manageTemplatesModalBackdrop.hidden) closeManageTemplatesModal();
         else if (!els.libraryPickerModalBackdrop.hidden) closeLibraryPickerModal();
         else if (!els.copyActivityModalBackdrop.hidden) closeCopyActivityModal();
         else if (!els.pinModalBackdrop.hidden) closePinModal();
@@ -1090,6 +1283,7 @@
         else if (!els.planModalBackdrop.hidden) closePlanModal();
         else if (!els.duplicatePlanModalBackdrop.hidden) closeDuplicatePlanModal();
         else if (!els.newSchoolModalBackdrop.hidden) closeNewSchoolModal();
+        else if (appState.isPrintMenuOpen) closePlanPrintMenu();
         else if (appState.isFabMenuOpen) closeFabMenu();
         else if (appState.isFileLibraryOpen && appState.currentPlanId) closeFileLibraryOverlay();
       }
@@ -1159,7 +1353,9 @@
     appState.currentSchoolId = schoolId;
     appState.currentPlanId = null;
     appState.isFileLibraryOpen = false;
+    appState.isSchoolOverviewOpen = false;
     appState.isFabMenuOpen = false;
+    appState.isPrintMenuOpen = false;
     appState.libraryFolderYear = null;
     appState.libraryFolderPlanId = null;
     appState.librarySearchQuery = '';
@@ -1185,17 +1381,23 @@
 
   function logoutToLanding() {
     closeActivityModal();
+    closeSaveTemplateModal();
+    closeManageTemplatesModal();
+    closeCopyActivityModal();
     closePinModal();
     closeRowModal();
     closeSchoolModal();
     closePlanModal();
     closeDuplicatePlanModal();
     closeSchoolCalendarModal();
+    closeA3PosterPreviewModal();
     closeFabMenu();
+    closePlanPrintMenu();
 
     appState.currentSchoolId = null;
     appState.currentPlanId = null;
     appState.isFileLibraryOpen = false;
+    appState.isSchoolOverviewOpen = false;
     appState.libraryFolderYear = null;
     appState.libraryFolderPlanId = null;
     appState.schoolActivitySearchQuery = '';
@@ -1214,8 +1416,10 @@
   function returnToSchoolDashboard() {
     closeActivityModal();
     closeFabMenu();
+    closePlanPrintMenu();
     appState.currentPlanId = null;
     appState.isFileLibraryOpen = false;
+    appState.isSchoolOverviewOpen = false;
     renderAuthenticatedApp();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1224,9 +1428,11 @@
     const plan = window.DataService.plans.getPlanById(planId);
     if (!plan) return;
     closeFabMenu();
+    closePlanPrintMenu();
     const isSwitchingToAnotherPlan = appState.currentPlanId !== plan.id;
     appState.currentPlanId = plan.id;
     appState.isFileLibraryOpen = false;
+    appState.isSchoolOverviewOpen = false;
     appState.listCategoryFilter = 'all';
     appState.listLabelFilter = 'all';
     if (isSwitchingToAnotherPlan) {
@@ -1238,6 +1444,178 @@
     renderAuthenticatedApp();
     if (isSwitchingToAnotherPlan) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  // --- C2: Samlad skolvy (Planeringslager & belastningsindikator) ---
+
+  function openSchoolOverview(academicYearOverride = null) {
+    if (!appState.currentSchoolId) return;
+    closeActivityModal();
+    closeFabMenu();
+    closePlanPrintMenu();
+
+    const allSchoolPlans = window.DataService.plans.getPlansForSchool(
+      appState.currentSchoolId,
+      { academicYear: 'all', sortBy: 'created_desc' }
+    );
+    let targetYear =
+      academicYearOverride ||
+      (appState.schoolAcademicYearFilter && appState.schoolAcademicYearFilter !== 'all'
+        ? appState.schoolAcademicYearFilter
+        : null);
+
+    if (!targetYear) {
+      const has2627 = allSchoolPlans.some((p) => p.academicYear === '2026/2027');
+      targetYear = has2627
+        ? '2026/2027'
+        : allSchoolPlans[0]?.academicYear || '2026/2027';
+    }
+
+    appState.schoolOverviewAcademicYear = targetYear;
+    appState.schoolOverviewTermMode = 'ht';
+    appState.isSchoolOverviewOpen = true;
+    appState.isFileLibraryOpen = false;
+    appState.currentPlanId = null;
+
+    // Slå på alla planeringar i valt läsår som standard
+    const plansInYear = window.DataService.plans.getPlansForSchool(appState.currentSchoolId, {
+      academicYear: targetYear,
+      sortBy: 'name_asc'
+    });
+    appState.schoolOverviewEnabledPlanIds = new Set(plansInYear.map((p) => p.id));
+
+    if (els.soTimelineScrollContainer) {
+      els.soTimelineScrollContainer.scrollLeft = 0;
+    }
+
+    renderAuthenticatedApp();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleSchoolOverviewYearChange(e) {
+    const newYear = e.target.value;
+    appState.schoolOverviewAcademicYear = newYear;
+    const plansInYear = window.DataService.plans.getPlansForSchool(appState.currentSchoolId, {
+      academicYear: newYear,
+      sortBy: 'name_asc'
+    });
+    appState.schoolOverviewEnabledPlanIds = new Set(plansInYear.map((p) => p.id));
+    if (els.soTimelineScrollContainer) {
+      els.soTimelineScrollContainer.scrollLeft = 0;
+    }
+    renderAuthenticatedApp();
+  }
+
+  function switchSchoolOverviewTerm(nextTermMode) {
+    if (appState.schoolOverviewTermMode === nextTermMode) return;
+    appState.schoolOverviewTermMode = nextTermMode;
+    if (els.soTimelineScrollContainer) {
+      els.soTimelineScrollContainer.scrollLeft = 0;
+    }
+    renderAuthenticatedApp();
+  }
+
+  function handleSchoolOverviewScrollCurrentWeek() {
+    if (!appState.schoolOverviewController) return;
+    const res = appState.schoolOverviewController.scrollToCurrentWeek();
+    if (res && res.found) {
+      showToast(`Visar innevarande vecka (V. ${res.curInfo.weekNumber}).`);
+    } else if (res && res.curInfo) {
+      showToast(
+        `Innevarande vecka (V. ${res.curInfo.weekNumber}, ${res.curInfo.isoYear}) ingår inte i den visade perioden.`
+      );
+    }
+  }
+
+  function openActivityFromSchoolOverview(planId, activityId, subIndex = 0) {
+    if (!planId || !activityId) return;
+    appState.currentPlanId = planId;
+    openActivityModal(activityId, subIndex || 0);
+  }
+
+  function renderSchoolOverviewView(school) {
+    if (!window.SchoolOverview || !els.viewSchoolOverview) return;
+
+    const allSchoolPlans = window.DataService.plans.getPlansForSchool(school.id, {
+      academicYear: 'all'
+    });
+    allSchoolPlans.forEach((p) => {
+      if (p.academicYear) {
+        ensureAcademicYearOptionExists(els.selectSoAcademicYear, p.academicYear);
+      }
+    });
+    ensureAcademicYearOptionExists(
+      els.selectSoAcademicYear,
+      appState.schoolOverviewAcademicYear
+    );
+    els.selectSoAcademicYear.value = appState.schoolOverviewAcademicYear;
+
+    const mode = appState.schoolOverviewTermMode || 'ht';
+    els.btnSoTermHt.classList.toggle('active', mode === 'ht');
+    els.btnSoTermVt.classList.toggle('active', mode === 'vt');
+    els.btnSoTermFull.classList.toggle('active', mode === 'full');
+
+    const plansInYear = window.DataService.plans.getPlansForSchool(school.id, {
+      academicYear: appState.schoolOverviewAcademicYear,
+      sortBy: 'name_asc'
+    });
+
+    appState.schoolOverviewController = window.SchoolOverview.renderSchoolOverview(
+      {
+        layersBar: els.soLayersBar,
+        summaryBar: els.soSummaryBar,
+        monthJumpPills: els.soMonthJumpPills,
+        scrollContainer: els.soTimelineScrollContainer,
+        thead: els.soTimelineThead,
+        tbody: els.soTimelineTbody
+      },
+      {
+        schoolId: school.id,
+        academicYear: appState.schoolOverviewAcademicYear,
+        termMode: mode,
+        plans: plansInYear,
+        enabledPlanIds: appState.schoolOverviewEnabledPlanIds,
+        dataService: window.DataService,
+        dateUtils: window.DateUtils,
+        schoolCalendar: window.SchoolCalendar,
+        onTogglePlan: (planId, isChecked) => {
+          if (isChecked) {
+            appState.schoolOverviewEnabledPlanIds.add(planId);
+          } else {
+            appState.schoolOverviewEnabledPlanIds.delete(planId);
+          }
+          renderSchoolOverviewView(school);
+        },
+        onToggleAllPlans: (enableAll) => {
+          appState.schoolOverviewEnabledPlanIds = enableAll
+            ? new Set(plansInYear.map((p) => p.id))
+            : new Set();
+          renderSchoolOverviewView(school);
+        },
+        onOpenActivity: (planId, activityId, subIdx) => {
+          openActivityFromSchoolOverview(planId, activityId, subIdx);
+        }
+      }
+    );
+  }
+
+  // --- C3b: Popover-meny för utskriftsformat (A4 vs A3 Liggande) ---
+
+  function togglePlanPrintMenu() {
+    if (!els.planPrintMenu || !els.btnPrintPlan) return;
+    appState.isPrintMenuOpen = !appState.isPrintMenuOpen;
+    els.planPrintMenu.hidden = !appState.isPrintMenuOpen;
+    els.btnPrintPlan.setAttribute('aria-expanded', String(appState.isPrintMenuOpen));
+  }
+
+  function closePlanPrintMenu() {
+    appState.isPrintMenuOpen = false;
+    if (els.planPrintMenu) {
+      els.planPrintMenu.hidden = true;
+    }
+    if (els.btnPrintPlan) {
+      els.btnPrintPlan.setAttribute('aria-expanded', 'false');
     }
   }
 
@@ -1313,6 +1691,8 @@
       (els.activityModalBackdrop && !els.activityModalBackdrop.hidden) ||
         (els.libraryPickerModalBackdrop && !els.libraryPickerModalBackdrop.hidden) ||
         (els.copyActivityModalBackdrop && !els.copyActivityModalBackdrop.hidden) ||
+        (els.saveTemplateModalBackdrop && !els.saveTemplateModalBackdrop.hidden) ||
+        (els.manageTemplatesModalBackdrop && !els.manageTemplatesModalBackdrop.hidden) ||
         (els.filePreviewModalBackdrop && !els.filePreviewModalBackdrop.hidden) ||
         (els.pinModalBackdrop && !els.pinModalBackdrop.hidden) ||
         (els.rowModalBackdrop && !els.rowModalBackdrop.hidden) ||
@@ -1320,7 +1700,8 @@
         (els.planModalBackdrop && !els.planModalBackdrop.hidden) ||
         (els.duplicatePlanModalBackdrop && !els.duplicatePlanModalBackdrop.hidden) ||
         (els.newSchoolModalBackdrop && !els.newSchoolModalBackdrop.hidden) ||
-        (els.schoolCalendarModalBackdrop && !els.schoolCalendarModalBackdrop.hidden)
+        (els.schoolCalendarModalBackdrop && !els.schoolCalendarModalBackdrop.hidden) ||
+        (els.a3PreviewModalBackdrop && !els.a3PreviewModalBackdrop.hidden)
     );
     document.body.classList.toggle('is-overlay-locked', hasOverlayLibrary || hasOpenModal);
   }
@@ -1560,6 +1941,31 @@
     }
     if (els.btnNavFileLibrary) {
       els.btnNavFileLibrary.classList.toggle('active', appState.isFileLibraryOpen);
+    }
+
+    if (appState.isSchoolOverviewOpen && !appState.isFileLibraryOpen) {
+      // === VY D: SAMLAD SKOLVY (Planeringslager & belastningsindikator – C2) ===
+      closeFabMenu();
+      closePlanPrintMenu();
+      els.schoolYearFilterWrap.hidden = true;
+      els.plannerControlsBar.hidden = true;
+      els.viewSchoolDashboard.hidden = true;
+      els.viewPlanWorkspace.hidden = true;
+      els.viewFileLibrary.hidden = true;
+      els.viewFileLibrary.classList.remove('is-overlay-mode');
+      if (els.btnCloseLibraryOverlay) {
+        els.btnCloseLibraryOverlay.hidden = true;
+      }
+      if (els.viewSchoolOverview) {
+        els.viewSchoolOverview.hidden = false;
+      }
+      renderSchoolOverviewView(school);
+      syncBodyScrollLock();
+      return;
+    }
+
+    if (els.viewSchoolOverview) {
+      els.viewSchoolOverview.hidden = true;
     }
 
     const activePlan = getActivePlan();
@@ -2097,7 +2503,80 @@
     }
   }
 
-  // --- Modal 6: Duplicera läsårsplanering ---
+  // --- Modal 6: Smart duplicering av läsårsplanering (B1a – Steg A, B & C) ---
+
+  function computeNextAcademicYear(academicYear) {
+    const { htYear, vtYear } = window.DateUtils.parseAcademicYear(academicYear, 2026);
+    return `${htYear + 1}/${vtYear + 1}`;
+  }
+
+  function suggestDuplicatedPlanName(sourcePlan, targetAcademicYear) {
+    if (!sourcePlan) return '';
+    if (targetAcademicYear === sourcePlan.academicYear) {
+      return `${sourcePlan.name} (Kopia)`;
+    }
+    if (sourcePlan.name.includes(sourcePlan.academicYear)) {
+      return sourcePlan.name.replace(sourcePlan.academicYear, targetAcademicYear);
+    }
+    return sourcePlan.name;
+  }
+
+  function shiftIsoDateToWeekSameWeekday(isoDateStr, targetWeekObj) {
+    if (!isoDateStr || !targetWeekObj || !targetWeekObj.mondayISO) return '';
+    const srcDate = window.DateUtils.parseISODateString(isoDateStr);
+    const targetMon = window.DateUtils.parseISODateString(targetWeekObj.mondayISO);
+    if (!srcDate || !targetMon) return '';
+    const day = srcDate.getDay();
+    const weekdayIdx = day === 0 ? 6 : day - 1;
+    const d = new Date(targetMon.getTime());
+    d.setDate(d.getDate() + weekdayIdx);
+    return window.DateUtils.formatISODate(d);
+  }
+
+  function updateDuplicateStepAButtonLabel() {
+    const sourcePlan = appState.duplicatingPlanId
+      ? window.DataService.plans.getPlanById(appState.duplicatingPlanId)
+      : null;
+    if (!sourcePlan || !els.btnDupNextOrSubmit) return;
+    const targetYear = els.selectDupAcademicYear.value;
+    const isDifferentYear = targetYear !== sourcePlan.academicYear;
+    els.btnDupNextOrSubmit.textContent = isDifferentYear
+      ? 'Granska datum & veckor →'
+      : 'Duplicera planering';
+  }
+
+  function handleDupAcademicYearChange() {
+    const sourcePlan = appState.duplicatingPlanId
+      ? window.DataService.plans.getPlanById(appState.duplicatingPlanId)
+      : null;
+    if (!sourcePlan) return;
+
+    const targetYear = els.selectDupAcademicYear.value;
+    const currentInput = els.inputDupPlanName.value.trim();
+    if (!currentInput || currentInput === appState.dupAutoSuggestedName) {
+      const nextSuggested = suggestDuplicatedPlanName(sourcePlan, targetYear);
+      els.inputDupPlanName.value = nextSuggested;
+      appState.dupAutoSuggestedName = nextSuggested;
+    }
+
+    els.dupPlanError.hidden = true;
+    updateDuplicateStepAButtonLabel();
+  }
+
+  function showDupOptionsStep() {
+    els.dupStepOptions.hidden = false;
+    els.dupStepReview.hidden = true;
+    els.dupStepSummary.hidden = true;
+    els.duplicatePlanModal?.classList.remove('is-review-step');
+    els.duplicatePlanModalTitle.textContent = 'Duplicera läsårsplanering';
+    const sourcePlan = appState.duplicatingPlanId
+      ? window.DataService.plans.getPlanById(appState.duplicatingPlanId)
+      : null;
+    els.dupModalSubtitle.textContent = sourcePlan
+      ? `Källa: "${sourcePlan.name}" (${sourcePlan.academicYear}) • ${(sourcePlan.activities || []).length} aktiviteter`
+      : 'Kopiera hela planeringen med rader, aktiviteter, checklistor och bilagor.';
+    updateDuplicateStepAButtonLabel();
+  }
 
   function openDuplicatePlanModal(planId) {
     if (!appState.isEditMode) {
@@ -2109,10 +2588,26 @@
     if (!sourcePlan) return;
 
     appState.duplicatingPlanId = planId;
+    appState.dupDraft = null;
+    appState.dupCreatedPlanId = null;
     els.dupPlanError.hidden = true;
-    els.inputDupPlanName.value = `${sourcePlan.name} (Kopia)`;
+    if (els.dupReviewError) els.dupReviewError.hidden = true;
+
+    // Föreslå automatiskt nästa läsår (t.ex. 2026/2027 -> 2027/2028) så att årsskiftet går med ett klick
+    const suggestedYear = computeNextAcademicYear(sourcePlan.academicYear);
     ensureAcademicYearOptionExists(els.selectDupAcademicYear, sourcePlan.academicYear);
-    els.selectDupAcademicYear.value = sourcePlan.academicYear;
+    ensureAcademicYearOptionExists(els.selectDupAcademicYear, suggestedYear);
+    els.selectDupAcademicYear.value = suggestedYear;
+
+    const suggestedName = suggestDuplicatedPlanName(sourcePlan, suggestedYear);
+    els.inputDupPlanName.value = suggestedName;
+    appState.dupAutoSuggestedName = suggestedName;
+
+    if (els.radioDupDateShift) els.radioDupDateShift.checked = true;
+    if (els.chkDupResetChecklists) els.chkDupResetChecklists.checked = true;
+    if (els.chkDupIncludeAttachments) els.chkDupIncludeAttachments.checked = true;
+
+    showDupOptionsStep();
 
     els.duplicatePlanModalBackdrop.hidden = false;
     syncBodyScrollLock();
@@ -2124,34 +2619,495 @@
 
   function closeDuplicatePlanModal() {
     els.duplicatePlanModalBackdrop.hidden = true;
+    els.duplicatePlanModal?.classList.remove('is-review-step');
     els.dupPlanError.hidden = true;
+    if (els.dupReviewError) els.dupReviewError.hidden = true;
     appState.duplicatingPlanId = null;
+    appState.dupDraft = null;
+    appState.dupCreatedPlanId = null;
     syncBodyScrollLock();
   }
 
-  async function handleDuplicatePlanSubmit(e) {
-    e.preventDefault();
-    if (!appState.isEditMode || !appState.duplicatingPlanId) return;
+  function getSelectedDupDateMode() {
+    return els.radioDupDateClear && els.radioDupDateClear.checked ? 'clear' : 'shift';
+  }
 
-    const newName = els.inputDupPlanName.value.trim();
-    const targetAcademicYear = els.selectDupAcademicYear.value;
+  function buildDupSummaryText(summary) {
+    const total = Number(summary?.totalActivities) || 0;
+    const shifted = Number(summary?.shiftedDatesCount) || 0;
+    const conflicts = Number(summary?.conflictCount) || 0;
+    const parts = [
+      `${total} ${total === 1 ? 'aktivitet kopierad' : 'aktiviteter kopierade'}`
+    ];
+    if (shifted > 0) {
+      parts.push(`${shifted} ${shifted === 1 ? 'datum flyttat' : 'datum flyttade'}`);
+    }
+    if (conflicts > 0) {
+      parts.push(
+        `${conflicts} ${conflicts === 1 ? 'krock att ha koll på' : 'krockar att ha koll på'}`
+      );
+    }
+    return parts.join(' • ');
+  }
 
-    const submitBtn = els.duplicatePlanForm.querySelector('button[type="submit"]');
-    const prevBtnText = submitBtn ? submitBtn.textContent : '';
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Duplicerar...';
+  function showDupSummaryStep(createdPlan, summary) {
+    appState.dupCreatedPlanId = createdPlan.id;
+    els.dupStepOptions.hidden = true;
+    els.dupStepReview.hidden = true;
+    els.dupStepSummary.hidden = false;
+    els.duplicatePlanModal?.classList.remove('is-review-step');
+    els.duplicatePlanModalTitle.textContent = 'Planeringen har skapats';
+    els.dupModalSubtitle.textContent = `Läsår ${createdPlan.academicYear} • ${createdPlan.name}`;
+    els.dupResultTitle.textContent = `"${createdPlan.name}" (${createdPlan.academicYear}) är klar!`;
+    els.dupResultSummaryText.textContent = buildDupSummaryText(summary);
+  }
+
+  function handleDupOpenCreatedPlan() {
+    const createdId = appState.dupCreatedPlanId;
+    closeDuplicatePlanModal();
+    if (createdId) {
+      openPlanWorkspace(createdId);
+    }
+  }
+
+  function renderDupReviewSummaryBar() {
+    const draft = appState.dupDraft;
+    if (!draft || !els.dupReviewSummaryBar) return;
+    const stats = draft.stats || { totalActivities: 0, shiftedDatesCount: 0, conflictCount: 0 };
+    const conflictPillHtml =
+      stats.conflictCount > 0
+        ? `<span class="dup-stat-pill is-conflict">⚠️ ${stats.conflictCount} ${
+            stats.conflictCount === 1 ? 'krock att granska' : 'krockar att granska'
+          }</span>`
+        : `<span class="dup-stat-pill is-ok">✓ Inga lov- eller helgkrockar</span>`;
+
+    els.dupReviewSummaryBar.innerHTML = `
+      <div class="dup-review-stats-pills">
+        <span class="dup-stat-pill is-blue">Mål-läsår: ${escapeHtml(draft.targetAcademicYear)}</span>
+        <span class="dup-stat-pill">${stats.totalActivities} aktiviteter</span>
+        <span class="dup-stat-pill">${stats.shiftedDatesCount} flyttade datum</span>
+        ${conflictPillHtml}
+      </div>
+    `;
+  }
+
+  function renderDupConflictBadgesHtml(conflicts, notes = []) {
+    const badges = [];
+    (conflicts || []).forEach((c) => {
+      badges.push(
+        `<span class="dup-conflict-badge" title="${escapeHtml(c.message)}">⚠️ ${escapeHtml(
+          c.shortLabel
+        )}</span>`
+      );
+    });
+    (notes || []).forEach((n) => {
+      if (n) {
+        badges.push(`<span class="dup-fallback-badge">ℹ️ ${escapeHtml(n)}</span>`);
+      }
+    });
+    return badges.join('');
+  }
+
+  function renderDuplicateReviewStep() {
+    const draft = appState.dupDraft;
+    if (!draft || !els.dupReviewList) return;
+
+    els.dupStepOptions.hidden = true;
+    els.dupStepReview.hidden = false;
+    els.dupStepSummary.hidden = true;
+    els.duplicatePlanModal?.classList.add('is-review-step');
+    els.duplicatePlanModalTitle.textContent = 'Granska datum & veckor';
+    els.dupModalSubtitle.textContent = `"${draft.newName}" • Mål-läsår ${draft.targetAcademicYear}`;
+    if (els.dupReviewError) els.dupReviewError.hidden = true;
+
+    renderDupReviewSummaryBar();
+
+    const htCtx = window.DuplicationHelper.getTargetTermContext(
+      draft.schoolId,
+      draft.targetAcademicYear,
+      'ht'
+    );
+    const vtCtx = window.DuplicationHelper.getTargetTermContext(
+      draft.schoolId,
+      draft.targetAcademicYear,
+      'vt'
+    );
+
+    els.dupReviewList.innerHTML = '';
+
+    if (!draft.items || draft.items.length === 0) {
+      els.dupReviewList.innerHTML =
+        '<div class="checklist-empty-msg">Planeringen innehåller inga aktiviteter ännu. Klicka på "Bekräfta & skapa planering" för att skapa en tom kopia med samma rader.</div>';
+      return;
+    }
+
+    let lastRenderedTerm = null;
+
+    draft.items.forEach((item, idx) => {
+      const termCtx = item.term === 'vt' ? vtCtx : htCtx;
+      const weeks = termCtx.weeks || [];
+
+      if (item.term !== lastRenderedTerm) {
+        lastRenderedTerm = item.term;
+        const termHeading = document.createElement('div');
+        termHeading.className = 'dup-review-term-header';
+        termHeading.textContent =
+          item.term === 'vt'
+            ? `Vårtermin ${termCtx.calendarYear}`
+            : `Hösttermin ${termCtx.calendarYear}`;
+        els.dupReviewList.appendChild(termHeading);
+      }
+
+      const labelMeta = getLabelMeta(item.labelId);
+      const itemHasConflict =
+        (item.conflicts && item.conflicts.length > 0) ||
+        (item.subItems || []).some((s) => s.conflicts && s.conflicts.length > 0);
+
+      const rowEl = document.createElement('div');
+      rowEl.className = `dup-review-row label-theme-${labelMeta.id}${
+        itemHasConflict ? ' has-conflict' : ''
+      }`;
+
+      const origWeekText =
+        item.isMultiActivity && item.originalEndWeek > item.originalExecutionWeek
+          ? `Tidigare: V. ${item.originalExecutionWeek}–${item.originalEndWeek}`
+          : `Tidigare: V. ${item.originalExecutionWeek}${
+              item.originalExactDate
+                ? ` (${window.DateUtils.formatExactDateShort(item.originalExactDate)})`
+                : ''
+            }`;
+
+      const mainRow = document.createElement('div');
+      mainRow.className = 'dup-review-row-main';
+
+      const infoCol = document.createElement('div');
+      infoCol.className = 'dup-review-info';
+      infoCol.innerHTML = `
+        <div class="dup-review-title-line">
+          <span class="dup-review-title">${escapeHtml(item.title)}</span>
+          <span class="activity-label-pill label-theme-${labelMeta.id}">${escapeHtml(
+        labelMeta.name
+      )}</span>
+          ${item.isMultiActivity ? '<span class="badge badge-neutral">Tema</span>' : ''}
+        </div>
+        <span class="dup-review-orig-meta">${escapeHtml(origWeekText)}</span>
+      `;
+
+      const controlsCol = document.createElement('div');
+      controlsCol.className = 'dup-review-controls';
+
+      const weekSelect = document.createElement('select');
+      weekSelect.className = 'form-select dup-week-select';
+      weekSelect.setAttribute('aria-label', `Vecka för ${item.title}`);
+      weeks.forEach((w) => {
+        const opt = document.createElement('option');
+        opt.value = String(w.weekNumber);
+        const brkTag = w.calendarMeta?.isBreakWeek ? ` (${w.calendarMeta.breakNames[0]})` : '';
+        opt.textContent = `V. ${w.weekNumber}${brkTag}`;
+        if (w.weekNumber === Number(item.executionWeek)) opt.selected = true;
+        weekSelect.appendChild(opt);
+      });
+      controlsCol.appendChild(weekSelect);
+
+      let endWeekSelect = null;
+      let dateInput = null;
+      let clearDateBtn = null;
+
+      if (item.isMultiActivity) {
+        const dashSpan = document.createElement('span');
+        dashSpan.textContent = '–';
+        dashSpan.style.fontWeight = '700';
+        controlsCol.appendChild(dashSpan);
+
+        endWeekSelect = document.createElement('select');
+        endWeekSelect.className = 'form-select dup-week-select';
+        endWeekSelect.setAttribute('aria-label', `Slutvecka för ${item.title}`);
+        weeks.forEach((w) => {
+          if (w.weekNumber >= item.executionWeek) {
+            const opt = document.createElement('option');
+            opt.value = String(w.weekNumber);
+            opt.textContent = `V. ${w.weekNumber}`;
+            if (w.weekNumber === Number(item.endWeek)) opt.selected = true;
+            endWeekSelect.appendChild(opt);
+          }
+        });
+        controlsCol.appendChild(endWeekSelect);
+      } else {
+        const dateWrap = document.createElement('div');
+        dateWrap.className = 'dup-date-control-wrap';
+
+        dateInput = document.createElement('input');
+        dateInput.type = 'date';
+        dateInput.className = 'form-input dup-date-input';
+        dateInput.value = item.exactDate || '';
+        dateInput.setAttribute('aria-label', `Exakt datum för ${item.title}`);
+        if (weeks.length > 0) {
+          dateInput.min = weeks[0].mondayISO;
+          dateInput.max = weeks[weeks.length - 1].sundayISO;
+        }
+
+        clearDateBtn = document.createElement('button');
+        clearDateBtn.type = 'button';
+        clearDateBtn.className = 'btn-clear-date dup-clear-date-btn';
+        clearDateBtn.textContent = 'Rensa';
+        clearDateBtn.title = 'Töm exakt datum (behåll veckan)';
+        clearDateBtn.hidden = !item.exactDate;
+
+        dateWrap.appendChild(dateInput);
+        dateWrap.appendChild(clearDateBtn);
+        controlsCol.appendChild(dateWrap);
+      }
+
+      mainRow.appendChild(infoCol);
+      mainRow.appendChild(controlsCol);
+      rowEl.appendChild(mainRow);
+
+      const badgesEl = document.createElement('div');
+      badgesEl.className = 'dup-badges-row';
+      const initialBadgesHtml = renderDupConflictBadgesHtml(item.conflicts, item.notes);
+      badgesEl.innerHTML = initialBadgesHtml;
+      badgesEl.hidden = !initialBadgesHtml;
+      rowEl.appendChild(badgesEl);
+
+      const updateRowVisuals = () => {
+        window.DuplicationHelper.refreshDraftItemConflicts(draft, idx);
+        const updatedHtml = renderDupConflictBadgesHtml(item.conflicts, item.notes);
+        badgesEl.innerHTML = updatedHtml;
+        badgesEl.hidden = !updatedHtml;
+        const stillHasConflict =
+          (item.conflicts && item.conflicts.length > 0) ||
+          (item.subItems || []).some((s) => s.conflicts && s.conflicts.length > 0);
+        rowEl.classList.toggle('has-conflict', stillHasConflict);
+        renderDupReviewSummaryBar();
+      };
+
+      weekSelect.addEventListener('change', () => {
+        const newWeekNum = Number(weekSelect.value);
+        item.executionWeek = newWeekNum;
+        if (item.isMultiActivity) {
+          if (item.endWeek < newWeekNum) item.endWeek = newWeekNum;
+          window.DuplicationHelper.refreshDraftItemConflicts(draft, idx);
+          renderDuplicateReviewStep();
+          return;
+        }
+        if (item.exactDate) {
+          const targetWObj = weeks.find((w) => w.weekNumber === newWeekNum);
+          const movedIso = shiftIsoDateToWeekSameWeekday(item.exactDate, targetWObj);
+          if (movedIso) {
+            item.exactDate = movedIso;
+            item.dateWasShifted = movedIso !== item.originalExactDate;
+            if (dateInput) dateInput.value = movedIso;
+            if (clearDateBtn) clearDateBtn.hidden = false;
+          }
+        }
+        updateRowVisuals();
+      });
+
+      if (endWeekSelect) {
+        endWeekSelect.addEventListener('change', () => {
+          item.endWeek = Math.max(item.executionWeek, Number(endWeekSelect.value));
+          window.DuplicationHelper.refreshDraftItemConflicts(draft, idx);
+          renderDuplicateReviewStep();
+        });
+      }
+
+      if (dateInput) {
+        dateInput.addEventListener('change', () => {
+          const newIso = dateInput.value;
+          item.exactDate = newIso;
+          item.dateWasShifted = Boolean(newIso && newIso !== item.originalExactDate);
+          if (clearDateBtn) clearDateBtn.hidden = !newIso;
+          if (newIso) {
+            const info = window.DateUtils.getWeekInfoFromISODate(newIso);
+            if (info && weeks.some((w) => w.weekNumber === info.weekNumber)) {
+              item.executionWeek = info.weekNumber;
+              weekSelect.value = String(info.weekNumber);
+            }
+          }
+          updateRowVisuals();
+        });
+      }
+
+      if (clearDateBtn) {
+        clearDateBtn.addEventListener('click', () => {
+          item.exactDate = '';
+          item.dateWasShifted = false;
+          if (dateInput) dateInput.value = '';
+          clearDateBtn.hidden = true;
+          updateRowVisuals();
+        });
+      }
+
+      // Delaktiviteter under temat (visas så att deras datum & krockar kan kontrolleras och ändras direkt)
+      if (item.isMultiActivity && Array.isArray(item.subItems) && item.subItems.length > 0) {
+        const subsWrap = document.createElement('div');
+        subsWrap.className = 'dup-review-subs';
+
+        item.subItems.forEach((sub) => {
+          const subRow = document.createElement('div');
+          subRow.className = `dup-review-sub-row${
+            sub.conflicts && sub.conflicts.length > 0 ? ' has-conflict' : ''
+          }`;
+
+          const subTop = document.createElement('div');
+          subTop.className = 'dup-review-sub-top';
+
+          const subTitleSpan = document.createElement('span');
+          subTitleSpan.className = 'dup-review-sub-title';
+          subTitleSpan.textContent = `↳ ${sub.title}`;
+
+          const subControls = document.createElement('div');
+          subControls.className = 'dup-review-controls';
+
+          const subWeekSel = document.createElement('select');
+          subWeekSel.className = 'form-select dup-week-select';
+          weeks
+            .filter((w) => w.weekNumber >= item.executionWeek && w.weekNumber <= item.endWeek)
+            .forEach((w) => {
+              const opt = document.createElement('option');
+              opt.value = String(w.weekNumber);
+              opt.textContent = `V. ${w.weekNumber}`;
+              if (w.weekNumber === Number(sub.week)) opt.selected = true;
+              subWeekSel.appendChild(opt);
+            });
+
+          const subDateInput = document.createElement('input');
+          subDateInput.type = 'date';
+          subDateInput.className = 'form-input dup-date-input';
+          subDateInput.value = sub.exactDate || '';
+          const spanWeeks = weeks.filter(
+            (w) => w.weekNumber >= item.executionWeek && w.weekNumber <= item.endWeek
+          );
+          if (spanWeeks.length > 0) {
+            subDateInput.min = spanWeeks[0].mondayISO;
+            subDateInput.max = spanWeeks[spanWeeks.length - 1].sundayISO;
+          }
+
+          const subClearBtn = document.createElement('button');
+          subClearBtn.type = 'button';
+          subClearBtn.className = 'btn-clear-date dup-clear-date-btn';
+          subClearBtn.textContent = 'Rensa';
+          subClearBtn.hidden = !sub.exactDate;
+
+          subControls.appendChild(subWeekSel);
+          subControls.appendChild(subDateInput);
+          subControls.appendChild(subClearBtn);
+
+          subTop.appendChild(subTitleSpan);
+          subTop.appendChild(subControls);
+          subRow.appendChild(subTop);
+
+          const subBadgesEl = document.createElement('div');
+          subBadgesEl.className = 'dup-badges-row';
+          const subInitHtml = renderDupConflictBadgesHtml(
+            sub.conflicts,
+            sub.note ? [sub.note] : []
+          );
+          subBadgesEl.innerHTML = subInitHtml;
+          subBadgesEl.hidden = !subInitHtml;
+          subRow.appendChild(subBadgesEl);
+
+          const updateSubVisuals = () => {
+            window.DuplicationHelper.refreshDraftItemConflicts(draft, idx);
+            const sHtml = renderDupConflictBadgesHtml(
+              sub.conflicts,
+              sub.note ? [sub.note] : []
+            );
+            subBadgesEl.innerHTML = sHtml;
+            subBadgesEl.hidden = !sHtml;
+            subRow.classList.toggle('has-conflict', Boolean(sub.conflicts && sub.conflicts.length > 0));
+            const parentHasConflict =
+              (item.conflicts && item.conflicts.length > 0) ||
+              item.subItems.some((s) => s.conflicts && s.conflicts.length > 0);
+            rowEl.classList.toggle('has-conflict', parentHasConflict);
+            renderDupReviewSummaryBar();
+          };
+
+          subWeekSel.addEventListener('change', () => {
+            const newSubW = Number(subWeekSel.value);
+            sub.week = newSubW;
+            if (sub.exactDate) {
+              const targetWObj = weeks.find((w) => w.weekNumber === newSubW);
+              const moved = shiftIsoDateToWeekSameWeekday(sub.exactDate, targetWObj);
+              if (moved) {
+                sub.exactDate = moved;
+                sub.dateWasShifted = moved !== sub.originalExactDate;
+                subDateInput.value = moved;
+                subClearBtn.hidden = false;
+              }
+            }
+            updateSubVisuals();
+          });
+
+          subDateInput.addEventListener('change', () => {
+            const val = subDateInput.value;
+            sub.exactDate = val;
+            sub.dateWasShifted = Boolean(val && val !== sub.originalExactDate);
+            subClearBtn.hidden = !val;
+            if (val) {
+              const info = window.DateUtils.getWeekInfoFromISODate(val);
+              if (
+                info &&
+                info.weekNumber >= item.executionWeek &&
+                info.weekNumber <= item.endWeek
+              ) {
+                sub.week = info.weekNumber;
+                subWeekSel.value = String(info.weekNumber);
+              }
+            }
+            updateSubVisuals();
+          });
+
+          subClearBtn.addEventListener('click', () => {
+            sub.exactDate = '';
+            sub.dateWasShifted = false;
+            subDateInput.value = '';
+            subClearBtn.hidden = true;
+            updateSubVisuals();
+          });
+
+          subsWrap.appendChild(subRow);
+        });
+
+        rowEl.appendChild(subsWrap);
+      }
+
+      els.dupReviewList.appendChild(rowEl);
+    });
+  }
+
+  async function executeDuplicatePlan({
+    sourcePlanId,
+    newName,
+    targetAcademicYear,
+    dateMode,
+    resetChecklists,
+    includeAttachments,
+    reviewedActivities = null,
+    triggerBtn = null,
+    errorEl = els.dupPlanError
+  }) {
+    const prevBtnText = triggerBtn ? triggerBtn.textContent : '';
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = 'Skapar planering...';
     }
 
     try {
-      const res = await window.DataService.plans.duplicatePlan(appState.duplicatingPlanId, {
+      const res = await window.DataService.plans.duplicatePlan(sourcePlanId, {
         newName,
-        targetAcademicYear
+        targetAcademicYear,
+        dateMode,
+        resetChecklists,
+        includeAttachments,
+        reviewedActivities
       });
 
       if (!res.ok) {
-        els.dupPlanError.textContent = res.error;
-        els.dupPlanError.hidden = false;
+        if (errorEl) {
+          errorEl.textContent = res.error;
+          errorEl.hidden = false;
+        }
         return;
       }
 
@@ -2162,19 +3118,97 @@
         appState.schoolAcademicYearFilter = targetAcademicYear;
       }
 
-      closeDuplicatePlanModal();
       renderAuthenticatedApp();
-      showToast(`Planeringen duplicerades till läsåret ${targetAcademicYear}!`);
+      showDupSummaryStep(res.plan, res.summary);
+      showToast(`Planeringen "${res.plan.name}" skapades för ${targetAcademicYear}!`);
     } catch (err) {
       console.error('Fel vid duplicering av läsårsplanering:', err);
-      els.dupPlanError.textContent = 'Ett oväntat fel uppstod vid dupliceringen.';
-      els.dupPlanError.hidden = false;
+      if (errorEl) {
+        errorEl.textContent = 'Ett oväntat fel uppstod vid dupliceringen.';
+        errorEl.hidden = false;
+      }
     } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = prevBtnText || 'Skapa kopia';
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = prevBtnText;
       }
     }
+  }
+
+  async function handleDuplicatePlanSubmit(e) {
+    e.preventDefault();
+    if (!appState.isEditMode || !appState.duplicatingPlanId) return;
+
+    const sourcePlan = window.DataService.plans.getPlanById(appState.duplicatingPlanId);
+    if (!sourcePlan) return;
+
+    const newName = els.inputDupPlanName.value.trim();
+    const targetAcademicYear = els.selectDupAcademicYear.value;
+    const dateMode = getSelectedDupDateMode();
+    const resetChecklists = Boolean(els.chkDupResetChecklists?.checked);
+    const includeAttachments = Boolean(els.chkDupIncludeAttachments?.checked);
+
+    if (!newName) {
+      els.dupPlanError.textContent = 'Ange ett namn på den nya planeringen.';
+      els.dupPlanError.hidden = false;
+      return;
+    }
+
+    // Förhandskontrollera maxtak 15 planeringar per läsår innan Steg B
+    const countInTargetYear = window.DataService.plans.countPlansForAcademicYear(
+      sourcePlan.schoolId,
+      targetAcademicYear
+    );
+    if (countInTargetYear >= window.DataService.MAX_PLANS_PER_ACADEMIC_YEAR) {
+      els.dupPlanError.textContent = `Maxgränsen på ${window.DataService.MAX_PLANS_PER_ACADEMIC_YEAR} planeringar för läsåret ${targetAcademicYear} är uppnådd.`;
+      els.dupPlanError.hidden = false;
+      return;
+    }
+
+    els.dupPlanError.hidden = true;
+
+    // Vid duplicering till ANNAT läsår -> gå till Steg B (Granska datum & veckor + krockar)
+    if (targetAcademicYear !== sourcePlan.academicYear && window.DuplicationHelper) {
+      const draft = window.DuplicationHelper.buildPlanDuplicationDraft(sourcePlan, {
+        targetAcademicYear,
+        dateMode,
+        resetChecklists,
+        includeAttachments
+      });
+      draft.newName = newName;
+      appState.dupDraft = draft;
+      renderDuplicateReviewStep();
+      return;
+    }
+
+    // Samma läsår -> duplicera direkt och visa sammanfattning (Steg C)
+    await executeDuplicatePlan({
+      sourcePlanId: sourcePlan.id,
+      newName,
+      targetAcademicYear,
+      dateMode,
+      resetChecklists,
+      includeAttachments,
+      reviewedActivities: null,
+      triggerBtn: els.btnDupNextOrSubmit,
+      errorEl: els.dupPlanError
+    });
+  }
+
+  async function handleDuplicateReviewConfirm() {
+    if (!appState.isEditMode || !appState.dupDraft) return;
+    const draft = appState.dupDraft;
+    await executeDuplicatePlan({
+      sourcePlanId: draft.sourcePlanId,
+      newName: draft.newName,
+      targetAcademicYear: draft.targetAcademicYear,
+      dateMode: draft.dateMode,
+      resetChecklists: draft.resetChecklists,
+      includeAttachments: draft.includeAttachments,
+      reviewedActivities: draft.items,
+      triggerBtn: els.btnDupConfirmCreate,
+      errorEl: els.dupReviewError
+    });
   }
 
   function handleDeletePlan(plan) {
@@ -2868,41 +3902,106 @@
   /**
    * Genererar terminsveckor anpassade efter skolans läsårstider & lov (C1),
    * med 2 veckors planeringsmarginal före terminsstart samt garanti att inga
-   * befintliga aktiviteter försvinner.
+   * befintliga aktiviteter försvinner. Stöder även 'full' (Hela läsåret med
+   * Jullov/Nyår-avdelare mellan HT och VT).
    */
   function getTermWeekDataForPlan(plan, termOverride = null, activitiesOverride = null) {
     if (!plan) {
-      return window.DateUtils.generateTermWeeks(termOverride || 'ht', 2026);
+      const fallbackTerm = termOverride === 'vt' ? 'vt' : 'ht';
+      const base = window.DateUtils.generateTermWeeks(fallbackTerm, 2026);
+      return {
+        weeks: base.weeks.map((w) => ({ ...w, term: fallbackTerm, weekKey: `${fallbackTerm}-${w.weekNumber}` })),
+        monthGroups: base.monthGroups.map((mg) => ({
+          ...mg,
+          term: fallbackTerm,
+          firstWeekKey: `${fallbackTerm}-${mg.weeks[0]}`,
+          lastWeekKey: `${fallbackTerm}-${mg.weeks[mg.weeks.length - 1]}`
+        }))
+      };
     }
+
     const term = termOverride || plan.selectedTerm || 'ht';
-    const year = getCalendarYearForPlan(plan, term);
+    const { htYear, vtYear } = window.DateUtils.parseAcademicYear(plan.academicYear, 2026);
+
+    const buildSingleTerm = (singleTerm, calYear, acts) => {
+      let data;
+      if (
+        window.SchoolCalendar &&
+        window.SchoolCalendar.generateTermWeeksForSchool &&
+        window.DataService.calendar
+      ) {
+        const calConfig = window.DataService.calendar.getCalendar(
+          plan.schoolId,
+          plan.academicYear
+        );
+        data = window.SchoolCalendar.generateTermWeeksForSchool(
+          singleTerm,
+          calYear,
+          calConfig,
+          acts
+        );
+      } else {
+        data = window.DateUtils.generateTermWeeks(singleTerm, calYear);
+      }
+      return {
+        weeks: (data.weeks || []).map((w) => ({
+          ...w,
+          term: singleTerm,
+          weekKey: `${singleTerm}-${w.weekNumber}`
+        })),
+        monthGroups: (data.monthGroups || []).map((mg) => ({
+          ...mg,
+          term: singleTerm,
+          firstWeekKey: `${singleTerm}-${mg.weeks[0]}`,
+          lastWeekKey: `${singleTerm}-${mg.weeks[mg.weeks.length - 1]}`
+        }))
+      };
+    };
+
+    if (term === 'full') {
+      const allActs = activitiesOverride || window.DataService.activities.getActivitiesByTerm(plan.id, 'full');
+      const htActs = allActs.filter((a) => a.term !== 'vt');
+      const vtActs = allActs.filter((a) => a.term === 'vt');
+      const htData = buildSingleTerm('ht', htYear, htActs);
+      const vtData = buildSingleTerm('vt', vtYear, vtActs);
+      const dividerCol = {
+        isDivider: true,
+        weekKey: 'divider-jullov',
+        label: 'Jullov / Nyår',
+        shortLabel: 'Nyår',
+        subtitle: `${htYear}/${vtYear}`
+      };
+      return {
+        htYear,
+        vtYear,
+        weeks: [...htData.weeks, dividerCol, ...vtData.weeks],
+        monthGroups: [
+          ...htData.monthGroups,
+          {
+            isDivider: true,
+            monthName: 'Jullov',
+            colspan: 1,
+            term: 'divider',
+            firstWeekKey: 'divider-jullov',
+            lastWeekKey: 'divider-jullov'
+          },
+          ...vtData.monthGroups
+        ]
+      };
+    }
+
+    const singleTerm = term === 'vt' ? 'vt' : 'ht';
+    const year = singleTerm === 'vt' ? vtYear : htYear;
     const activities =
       activitiesOverride ||
-      window.DataService.activities.getActivitiesByTerm(plan.id, term);
-
-    if (
-      window.SchoolCalendar &&
-      window.SchoolCalendar.generateTermWeeksForSchool &&
-      window.DataService.calendar
-    ) {
-      const calConfig = window.DataService.calendar.getCalendar(
-        plan.schoolId,
-        plan.academicYear
-      );
-      return window.SchoolCalendar.generateTermWeeksForSchool(
-        term,
-        year,
-        calConfig,
-        activities
-      );
-    }
-    return window.DateUtils.generateTermWeeks(term, year);
+      window.DataService.activities.getActivitiesByTerm(plan.id, singleTerm);
+    return buildSingleTerm(singleTerm, year, activities);
   }
 
   function renderPlanWorkspace(plan) {
     const term = plan.selectedTerm || 'ht';
-    // Beräkna alltid årtal automatiskt utifrån den öppnade planeringens läsår (t.ex. 2026/2027 -> HT 2026, VT 2027)
-    const year = getCalendarYearForPlan(plan, term);
+    const { htYear, vtYear } = window.DateUtils.parseAcademicYear(plan.academicYear, 2026);
+    const year = term === 'vt' ? vtYear : htYear;
 
     const rows = window.DataService.plans.getRowsForPlan(plan.id);
     const activities = window.DataService.activities.getActivitiesByTerm(plan.id, term);
@@ -2914,12 +4013,20 @@
 
     els.btnTermHt.classList.toggle('active', term === 'ht');
     els.btnTermVt.classList.toggle('active', term === 'vt');
+    if (els.btnTermFull) {
+      els.btnTermFull.classList.toggle('active', term === 'full');
+    }
 
-    const termLabel = term === 'ht' ? 'Hösttermin' : 'Vårtermin';
-    const monthsLabel = term === 'ht' ? 'Aug–Dec' : 'Jan–Jun';
-    const firstWeek = termWeekData.weeks[0]?.weekNumber;
-    const lastWeek = termWeekData.weeks[termWeekData.weeks.length - 1]?.weekNumber;
-    els.termSummaryPill.textContent = `${termLabel} ${year} • ${monthsLabel} (V. ${firstWeek}–${lastWeek} • ${activities.length} akt.)`;
+    if (term === 'full') {
+      els.termSummaryPill.textContent = `Hela läsåret ${plan.academicYear} • Aug–Jun (${activities.length} akt.)`;
+    } else {
+      const termLabel = term === 'ht' ? 'Hösttermin' : 'Vårtermin';
+      const monthsLabel = term === 'ht' ? 'Aug–Dec' : 'Jan–Jun';
+      const realWeeks = termWeekData.weeks.filter((w) => !w.isDivider);
+      const firstWeek = realWeeks[0]?.weekNumber;
+      const lastWeek = realWeeks[realWeeks.length - 1]?.weekNumber;
+      els.termSummaryPill.textContent = `${termLabel} ${year} • ${monthsLabel} (V. ${firstWeek}–${lastWeek} • ${activities.length} akt.)`;
+    }
 
     // Synka sök- och ansvarigfiltret i planeringsvyn (Steg 3)
     const activeSearchQuery = String(appState.planSearchQuery || '');
@@ -3072,25 +4179,24 @@
       ? els.timelineScrollContainer.scrollLeft
       : 0;
 
-    const monthBoundaryWeeks = new Set();
+    const monthBoundaryKeys = new Set();
     monthGroups.forEach((mg) => {
-      const lastWeekInMonth = mg.weeks[mg.weeks.length - 1];
-      if (lastWeekInMonth !== undefined) {
-        monthBoundaryWeeks.add(lastWeekInMonth);
+      if (!mg.isDivider && mg.lastWeekKey) {
+        monthBoundaryKeys.add(mg.lastWeekKey);
       }
     });
 
-    // Snabbknappar för månader
+    // Snabbknappar för månader (Aug–Dec, Jan–Jun eller Aug–Jun i helårsvy)
     els.monthJumpPills.innerHTML = '';
     monthGroups.forEach((mg) => {
+      if (mg.isDivider) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'month-pill-btn';
       btn.textContent = mg.monthName;
       btn.addEventListener('click', () => {
-        const firstWeekInMonth = mg.weeks[0];
         const targetCol = els.timelineThead.querySelector(
-          `th[data-week-col="${firstWeekInMonth}"]`
+          `th[data-week-key="${mg.firstWeekKey}"]`
         );
         if (targetCol) {
           const stickyWidth = 230;
@@ -3109,8 +4215,16 @@
 
     theadHtml.push('<tr class="row-months">');
     theadHtml.push('<th class="sticky-col" scope="row">Månader</th>');
-    monthGroups.forEach((mg, idx) => {
-      const altClass = idx % 2 === 1 ? 'month-alt' : '';
+    let monthTintIdx = 0;
+    monthGroups.forEach((mg) => {
+      if (mg.isDivider) {
+        theadHtml.push(
+          '<th colspan="1" class="term-divider-col term-divider-month" scope="col">Jullov</th>'
+        );
+        return;
+      }
+      const altClass = monthTintIdx % 2 === 1 ? 'month-alt' : '';
+      monthTintIdx++;
       theadHtml.push(
         `<th colspan="${mg.colspan}" class="${altClass}" scope="colgroup">${escapeHtml(
           mg.monthName
@@ -3122,9 +4236,18 @@
     theadHtml.push('<tr class="row-weeks">');
     theadHtml.push('<th class="sticky-col" scope="row">Veckonummer</th>');
     weeks.forEach((w) => {
+      if (w.isDivider) {
+        theadHtml.push(
+          `<th class="term-divider-col term-divider-week" scope="col" title="Övergång mellan Hösttermin och Vårtermin (Jullov / Nyår)"><span>❄️ ${escapeHtml(
+            w.shortLabel || 'Nyår'
+          )}</span></th>`
+        );
+        return;
+      }
+
       const isCurrent =
         w.weekNumber === currentWeekInfo.weekNumber && w.isoYear === currentWeekInfo.isoYear;
-      const isBoundary = monthBoundaryWeeks.has(w.weekNumber);
+      const isBoundary = monthBoundaryKeys.has(w.weekKey);
       const calMeta = w.calendarMeta || {};
       const isBreakWeek = Boolean(calMeta.isBreakWeek);
       const isBeforeStart = Boolean(calMeta.isBeforeTermStart);
@@ -3169,7 +4292,9 @@
         : '';
 
       theadHtml.push(
-        `<th data-week-col="${w.weekNumber}" class="${classes}" scope="col"${
+        `<th data-week-col="${w.weekNumber}" data-week-key="${escapeHtml(
+          w.weekKey
+        )}" class="${classes}" scope="col"${
           thTitle ? ` title="${escapeHtml(thTitle)}"` : ''
         }><div class="week-header-top-line"><span>V. ${
           w.weekNumber
@@ -3181,9 +4306,17 @@
     theadHtml.push('<tr class="row-dates">');
     theadHtml.push('<th class="sticky-col" scope="row">Datumintervall</th>');
     weeks.forEach((w) => {
+      if (w.isDivider) {
+        theadHtml.push(
+          `<th class="term-divider-col term-divider-date">${escapeHtml(
+            w.subtitle || ''
+          )}</th>`
+        );
+        return;
+      }
       const isCurrent =
         w.weekNumber === currentWeekInfo.weekNumber && w.isoYear === currentWeekInfo.isoYear;
-      const isBoundary = monthBoundaryWeeks.has(w.weekNumber);
+      const isBoundary = monthBoundaryKeys.has(w.weekKey);
       const isBreakWeek = Boolean(w.calendarMeta && w.calendarMeta.isBreakWeek);
       const classes = [
         isCurrent ? 'current-week-col' : '',
@@ -3248,10 +4381,18 @@
       tr.appendChild(tdHeader);
 
       weeks.forEach((w) => {
+        if (w.isDivider) {
+          const tdDiv = document.createElement('td');
+          tdDiv.className = 'timeline-cell term-divider-col term-divider-cell';
+          tdDiv.setAttribute('aria-hidden', 'true');
+          tr.appendChild(tdDiv);
+          return;
+        }
+
         const td = document.createElement('td');
         const isCurrent =
           w.weekNumber === currentWeekInfo.weekNumber && w.isoYear === currentWeekInfo.isoYear;
-        const isBoundary = monthBoundaryWeeks.has(w.weekNumber);
+        const isBoundary = monthBoundaryKeys.has(w.weekKey);
         const isBreakWeek = Boolean(w.calendarMeta && w.calendarMeta.isBreakWeek);
 
         td.className = [
@@ -3262,14 +4403,20 @@
         ]
           .filter(Boolean)
           .join(' ');
+        td.dataset.dropRowId = row.id;
+        td.dataset.dropWeek = String(w.weekNumber);
+        td.dataset.dropTerm = w.term;
+        td.dataset.dropWeekKey = w.weekKey;
 
         const stack = document.createElement('div');
         stack.className = 'cell-items-stack';
 
         if (row.id === 'borja_planera') {
-          // Systemrad 2 – Planera (visar indikator när aktiviteten har planningWeek === w.weekNumber)
+          // Systemrad 2 – Planera (visar indikator när aktiviteten har planningWeek === w.weekNumber i samma termin)
           const planningActivities = activities.filter(
-            (act) => act.planningWeek === w.weekNumber
+            (act) =>
+              (act.term === 'vt' ? 'vt' : 'ht') === w.term &&
+              act.planningWeek === w.weekNumber
           );
 
           planningActivities.forEach((act) => {
@@ -3279,6 +4426,7 @@
         } else {
           // "Att genomföra" eller egen tillagd rad:
           const cellActivities = activities.filter((act) => {
+            if ((act.term === 'vt' ? 'vt' : 'ht') !== w.term) return false;
             if (act.rowId !== row.id) return false;
             if (act.isMultiActivity) {
               const endW = act.endWeek || act.executionWeek;
@@ -3300,7 +4448,11 @@
             quickAddBtn.textContent = `+ V. ${w.weekNumber}`;
             quickAddBtn.title = `Lägg till aktivitet på "${row.name}" i vecka ${w.weekNumber}`;
             quickAddBtn.addEventListener('click', () => {
-              openCreateActivityModal({ rowId: row.id, executionWeek: w.weekNumber });
+              openCreateActivityModal({
+                rowId: row.id,
+                executionWeek: w.weekNumber,
+                term: w.term
+              });
             });
             stack.appendChild(quickAddBtn);
           }
@@ -3315,6 +4467,34 @@
 
     if (els.timelineScrollContainer && prevScrollLeft > 0) {
       els.timelineScrollContainer.scrollLeft = prevScrollLeft;
+    }
+
+    // Etapp 4 (C4): Koppla på dra och släpp ENBART i Redigeringsläge (100 % låst i Läsläge)
+    const activePlanForDnd = getActivePlan();
+    if (
+      appState.isEditMode &&
+      activePlanForDnd &&
+      window.TimelineDragDrop &&
+      typeof window.TimelineDragDrop.attachToTimeline === 'function'
+    ) {
+      window.TimelineDragDrop.attachToTimeline({
+        tbodyEl: els.timelineTbody,
+        scrollContainerEl: els.timelineScrollContainer,
+        plan: activePlanForDnd,
+        renderedWeeks: weeks,
+        isEditMode: appState.isEditMode,
+        dataService: window.DataService,
+        dateUtils: window.DateUtils,
+        schoolCalendar: window.SchoolCalendar,
+        onAfterMove: (savedScrollLeft) => {
+          renderAuthenticatedApp();
+          if (els.timelineScrollContainer && typeof savedScrollLeft === 'number') {
+            els.timelineScrollContainer.scrollLeft = savedScrollLeft;
+          }
+        },
+        onShowUndoToast: showUndoToast,
+        onShowToast: showToast
+      });
     }
   }
 
@@ -3345,6 +4525,11 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `planning-compact-pill ${labelThemeClass} ${searchStateClass}`.trim();
+      btn.dataset.dragKind = 'planning';
+      btn.dataset.activityId = activity.id;
+      btn.dataset.sourceWeek = String(currentWeekNumber);
+      btn.dataset.sourceTerm = activity.term === 'vt' ? 'vt' : 'ht';
+      btn.dataset.sourceRowId = 'borja_planera';
 
       const weekRangeStr =
         activity.isMultiActivity && activity.endWeek > activity.executionWeek
@@ -3353,10 +4538,14 @@
 
       btn.title = `${labelMeta.name}: ${activity.title} · Genomförs ${weekRangeStr}`;
       btn.innerHTML = `
+        <span class="drag-handle-grip" aria-hidden="true" title="Dra för att ändra planeringsvecka">⋮⋮</span>
         <span class="planning-pill-dot" aria-hidden="true"></span>
         <span class="planning-pill-label">${escapeHtml(activity.title)} · <span class="planning-pill-week">${escapeHtml(weekRangeStr)}</span></span>
       `;
-      btn.addEventListener('click', () => openActivityModal(activity.id, 0));
+      btn.addEventListener('click', () => {
+        if (window.TimelineDragDrop && window.TimelineDragDrop.wasJustDragging()) return;
+        openActivityModal(activity.id, 0);
+      });
       return btn;
     }
 
@@ -3387,6 +4576,11 @@
       wrapper.className = `timeline-theme-card ${labelThemeClass} ${
         isSlate ? 'theme-variant-slate' : ''
       } ${spanPositionClass} ${searchStateClass}`.trim();
+      wrapper.dataset.dragKind = 'activity';
+      wrapper.dataset.activityId = activity.id;
+      wrapper.dataset.sourceWeek = String(currentWeekNumber);
+      wrapper.dataset.sourceTerm = activity.term === 'vt' ? 'vt' : 'ht';
+      wrapper.dataset.sourceRowId = activity.rowId || 'genomforande';
 
       const subCount = Array.isArray(activity.subActivities)
         ? activity.subActivities.length
@@ -3427,6 +4621,7 @@
         ${connectorBarHtml}
         <div class="theme-clue-row">
           <span class="theme-clue-badge" title="Detta tema rymmer ${subCount} delaktiviteter">
+            <span class="drag-handle-grip" aria-hidden="true" title="Dra för att flytta hela temat">⋮⋮</span>
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
               <polyline points="2 17 12 22 22 17"></polyline>
@@ -3453,7 +4648,10 @@
       )}</span>
         <span class="item-card-title">${escapeHtml(activity.title)}</span>
       `;
-      topBtn.addEventListener('click', () => openActivityModal(activity.id, defaultTabIdx));
+      topBtn.addEventListener('click', () => {
+        if (window.TimelineDragDrop && window.TimelineDragDrop.wasJustDragging()) return;
+        openActivityModal(activity.id, defaultTabIdx);
+      });
       wrapper.appendChild(topBtn);
 
       if (weekSubItems.length > 0) {
@@ -3506,6 +4704,11 @@
     btn.type = 'button';
     const colorClass = mode === 'other' ? 'card-variant-slate' : 'card-variant-blue';
     btn.className = `timeline-item-card ${colorClass} ${labelThemeClass} ${searchStateClass}`.trim();
+    btn.dataset.dragKind = 'activity';
+    btn.dataset.activityId = activity.id;
+    btn.dataset.sourceWeek = String(currentWeekNumber);
+    btn.dataset.sourceTerm = activity.term === 'vt' ? 'vt' : 'ht';
+    btn.dataset.sourceRowId = activity.rowId || 'genomforande';
 
     let dateBadgeHtml = '';
     if (activity.exactDate) {
@@ -3535,6 +4738,7 @@
 
     btn.innerHTML = `
       <div class="item-card-top-badges">
+        <span class="drag-handle-grip" aria-hidden="true" title="Dra för att flytta aktiviteten">⋮⋮</span>
         <span class="item-label-pill label-theme-${labelMeta.id}">${escapeHtml(
       labelMeta.name
     )}</span>
@@ -3551,7 +4755,10 @@
       </span>
     `;
 
-    btn.addEventListener('click', () => openActivityModal(activity.id, 0));
+    btn.addEventListener('click', () => {
+      if (window.TimelineDragDrop && window.TimelineDragDrop.wasJustDragging()) return;
+      openActivityModal(activity.id, 0);
+    });
     return btn;
   }
 
@@ -3560,11 +4767,28 @@
   // =========================================================================
 
   function renderListView(term, year, termWeekData, rows, activities) {
-    const termName = term === 'ht' ? 'Höstterminen' : 'Vårterminen';
-    els.listViewHeading.textContent = `Kronologisk aktivitetslista – ${termName} ${year}`;
+    const plan = getActivePlan();
+    const { htYear, vtYear } = window.DateUtils.parseAcademicYear(
+      plan?.academicYear,
+      year || 2026
+    );
+    if (term === 'full') {
+      els.listViewHeading.textContent = `Kronologisk aktivitetslista – Hela läsåret ${
+        plan?.academicYear || `${htYear}/${vtYear}`
+      }`;
+    } else {
+      const termName = term === 'ht' ? 'Höstterminen' : 'Vårterminen';
+      els.listViewHeading.textContent = `Kronologisk aktivitetslista – ${termName} ${year}`;
+    }
 
     const weekMap = new Map();
-    termWeekData.weeks.forEach((w) => weekMap.set(w.weekNumber, w));
+    termWeekData.weeks.forEach((w) => {
+      if (!w.isDivider) {
+        weekMap.set(`${w.term}-${w.weekNumber}`, w);
+      }
+    });
+    const lookupWeek = (actTerm, weekNum) =>
+      weekMap.get(`${actTerm === 'vt' ? 'vt' : 'ht'}-${weekNum}`) || null;
 
     const rowMap = new Map();
     rows.forEach((r) => rowMap.set(r.id, r));
@@ -3682,10 +4906,11 @@
       return;
     }
 
-    filteredActivities.forEach((act) => {
-      const execWeekObj = weekMap.get(act.executionWeek);
-      const endWeekObj = act.endWeek ? weekMap.get(act.endWeek) : execWeekObj;
-      const planWeekObj = act.planningWeek ? weekMap.get(act.planningWeek) : null;
+    const renderActivityListItem = (act) => {
+      const actTerm = act.term === 'vt' ? 'vt' : 'ht';
+      const execWeekObj = lookupWeek(actTerm, act.executionWeek);
+      const endWeekObj = act.endWeek ? lookupWeek(actTerm, act.endWeek) : execWeekObj;
+      const planWeekObj = act.planningWeek ? lookupWeek(actTerm, act.planningWeek) : null;
       const rowObj = rowMap.get(act.rowId);
       const rowName = rowObj ? rowObj.name : 'Att genomföra';
       const isMainExecution = act.rowId === 'genomforande';
@@ -3828,7 +5053,7 @@
           subContainer.className = 'list-theme-subrows';
 
           act.subActivities.forEach((sub, idx) => {
-            const subWeekObj = weekMap.get(sub.week);
+            const subWeekObj = lookupWeek(actTerm, sub.week);
             const subWeekInterval = subWeekObj ? subWeekObj.intervalText : '';
             const exactDateShort = sub.exactDate
               ? window.DateUtils.formatExactDateShort(sub.exactDate)
@@ -3986,7 +5211,37 @@
 
       rowCard.addEventListener('click', () => openActivityModal(act.id, 0));
       els.listViewContainer.appendChild(rowCard);
-    });
+    };
+
+    if (term === 'full') {
+      const htList = filteredActivities.filter((a) => a.term !== 'vt');
+      const vtList = filteredActivities.filter((a) => a.term === 'vt');
+
+      const appendTermSection = (termKey, headingText, list) => {
+        const headerEl = document.createElement('div');
+        headerEl.className = `list-term-section-header${termKey === 'vt' ? ' is-vt' : ''}`;
+        headerEl.innerHTML = `
+          <h3 class="list-term-section-title">${escapeHtml(headingText)}</h3>
+          <span class="list-term-section-count">${list.length} ${
+          list.length === 1 ? 'aktivitet' : 'aktiviteter'
+        }</span>
+        `;
+        els.listViewContainer.appendChild(headerEl);
+        if (list.length === 0) {
+          const noneEl = document.createElement('div');
+          noneEl.className = 'checklist-empty-msg';
+          noneEl.textContent = 'Inga aktiviteter matchar urvalet för denna termin.';
+          els.listViewContainer.appendChild(noneEl);
+        } else {
+          list.forEach(renderActivityListItem);
+        }
+      };
+
+      appendTermSection('ht', `Hösttermin ${htYear}`, htList);
+      appendTermSection('vt', `Vårtermin ${vtYear}`, vtList);
+    } else {
+      filteredActivities.forEach(renderActivityListItem);
+    }
   }
 
   // =========================================================================
@@ -3995,10 +5250,11 @@
 
   function getActiveTermWeeks() {
     const plan = getActivePlan();
+    const modalTerm = appState.currentModalTermDraft === 'vt' ? 'vt' : 'ht';
     if (!plan) {
-      return window.DateUtils.generateTermWeeks('ht', 2026).weeks;
+      return window.DateUtils.generateTermWeeks(modalTerm, 2026).weeks;
     }
-    return getTermWeekDataForPlan(plan).weeks;
+    return getTermWeekDataForPlan(plan, modalTerm).weeks.filter((w) => !w.isDivider);
   }
 
   function getStatusMeta(statusId) {
@@ -4639,11 +5895,12 @@
     if (!activity) return;
 
     appState.currentModalActivityId = activity.id;
+    appState.currentModalTermDraft = activity.term === 'vt' ? 'vt' : 'ht';
     appState.isMultiActivityDraft = Boolean(activity.isMultiActivity);
     appState.activeSubIndex = initialSubIndex || 0;
 
     const plan = getActivePlan();
-    const term = activity.term || plan?.selectedTerm || 'ht';
+    const term = activity.term === 'vt' ? 'vt' : 'ht';
     const year = getCalendarYearForPlan(plan, term);
     const { weeks } = plan
       ? getTermWeekDataForPlan(plan, term)
@@ -4786,11 +6043,14 @@
       // --- REDIGERINGSLÄGE (Tvåkolumnslayout: Formulär + Flikar + Checklista & Bilagor) ---
       els.activityReadView.hidden = true;
       els.activityEditForm.hidden = false;
+      if (els.createTemplateBar) els.createTemplateBar.hidden = true;
+      if (els.groupActTerm) els.groupActTerm.hidden = true;
       els.activityModalTitle.textContent = activity.isMultiActivity
         ? 'Redigera tema / flerveckorsevent'
         : 'Redigera aktivitet';
       els.btnDeleteActivity.hidden = false;
       els.btnOpenCopyActivity.hidden = false;
+      if (els.btnOpenSaveTemplate) els.btnOpenSaveTemplate.hidden = false;
 
       els.chkIsMultiActivity.checked = Boolean(activity.isMultiActivity);
       renderLabelPicker(activityLabelId);
@@ -4940,6 +6200,34 @@
     }
   }
 
+  function handleModalTermSelectChange() {
+    const plan = getActivePlan();
+    if (!plan || !els.selectActTerm) return;
+    const newTerm = els.selectActTerm.value === 'vt' ? 'vt' : 'ht';
+    appState.currentModalTermDraft = newTerm;
+
+    const year = getCalendarYearForPlan(plan, newTerm);
+    const { weeks } = getTermWeekDataForPlan(plan, newTerm);
+    const realWeeks = weeks.filter((w) => !w.isDivider);
+    const defaultExec =
+      realWeeks[Math.min(4, Math.max(0, realWeeks.length - 1))]?.weekNumber ||
+      (newTerm === 'vt' ? 6 : 36);
+
+    els.modalTermBadge.textContent =
+      newTerm === 'ht' ? `Hösttermin ${year}` : `Vårtermin ${year}`;
+
+    const currentRowId = els.selectActRow.value || 'genomforande';
+    populateActivityModalSelects(newTerm, year, currentRowId, defaultExec, defaultExec, '');
+    els.inputActExactDate.value = '';
+    if (appState.isMultiActivityDraft) {
+      clampSubActivitiesToSpan();
+      renderSubactivityEditor();
+    } else {
+      renderSingleWeekdayPills();
+    }
+    updateActivityCalendarWarnings();
+  }
+
   function openCreateActivityModal(prefill = {}) {
     if (!appState.isEditMode) {
       openPinModal();
@@ -4952,13 +6240,34 @@
     appState.isMultiActivityDraft = false;
     appState.activeSubIndex = 0;
 
-    const term = plan.selectedTerm || 'ht';
-    const year = getCalendarYearForPlan(plan, term);
+    const term =
+      prefill.term === 'vt'
+        ? 'vt'
+        : prefill.term === 'ht'
+        ? 'ht'
+        : plan.selectedTerm === 'vt'
+        ? 'vt'
+        : 'ht';
+    appState.currentModalTermDraft = term;
+
+    const { htYear, vtYear } = window.DateUtils.parseAcademicYear(plan.academicYear, 2026);
+    const year = term === 'vt' ? vtYear : htYear;
     const { weeks } = getTermWeekDataForPlan(plan, term);
 
     const defaultRowId = prefill.rowId || 'genomforande';
     const defaultExecWeek =
       prefill.executionWeek || weeks[Math.min(4, weeks.length - 1)]?.weekNumber || 36;
+
+    // Visa HT/VT-väljare när "Hela läsåret" är aktivt så att läraren fritt kan välja termin
+    if (els.groupActTerm && els.selectActTerm) {
+      const showTermPicker = plan.selectedTerm === 'full';
+      els.groupActTerm.hidden = !showTermPicker;
+      els.selectActTerm.innerHTML = `
+        <option value="ht">Hösttermin ${htYear} (HT)</option>
+        <option value="vt">Vårtermin ${vtYear} (VT)</option>
+      `;
+      els.selectActTerm.value = term;
+    }
 
     els.modalCategoryBadge.textContent = 'Ny aktivitet';
     els.modalCategoryBadge.className = 'badge badge-orange';
@@ -4972,6 +6281,14 @@
     els.activityModalTitle.textContent = 'Skapa ny aktivitet eller tema';
     els.btnDeleteActivity.hidden = true;
     els.btnOpenCopyActivity.hidden = true;
+    if (els.btnOpenSaveTemplate) els.btnOpenSaveTemplate.hidden = false;
+
+    // B3: Visa aktivitetsmallväljare enbart vid skapande av ny aktivitet
+    if (els.createTemplateBar) {
+      populateTemplateSelector();
+      els.selectActivityTemplate.value = '';
+      els.createTemplateBar.hidden = false;
+    }
 
     els.chkIsMultiActivity.checked = false;
 
@@ -5012,9 +6329,14 @@
     closeFilePreviewModal();
     closeLibraryPickerModal();
     closeCopyActivityModal();
+    closeSaveTemplateModal();
+    closeManageTemplatesModal();
     els.activityModalBackdrop.hidden = true;
     els.activityModal?.classList.remove('is-edit-layout');
     appState.currentModalActivityId = null;
+    if (appState.isSchoolOverviewOpen) {
+      appState.currentPlanId = null;
+    }
     syncBodyScrollLock();
   }
 
@@ -5535,9 +6857,18 @@
       ? Math.max(execWeek, Number(els.selectActEndWeek.value) || execWeek)
       : execWeek;
 
+    const resolvedModalTerm =
+      appState.currentModalTermDraft === 'vt'
+        ? 'vt'
+        : appState.currentModalTermDraft === 'ht'
+        ? 'ht'
+        : plan?.selectedTerm === 'vt'
+        ? 'vt'
+        : 'ht';
+
     const payload = {
       id: appState.currentModalActivityId,
-      term: plan?.selectedTerm || 'ht',
+      term: resolvedModalTerm,
       labelId: els.inputActLabel
         ? els.inputActLabel.value
         : appState.selectedLabelIdDraft || 'ovrigt',
@@ -5960,127 +7291,41 @@
   }
 
   // =========================================================================
-  // MODAL 10: Kopiera aktivitet till annan planering
+  // MODAL 10: Kopiera aktivitet till annan planering (B1b med datumbekräftelse)
   // =========================================================================
 
-  function openCopyActivityModal() {
-    if (
-      !appState.isEditMode ||
-      !appState.currentSchoolId ||
-      !appState.currentPlanId ||
-      !appState.currentModalActivityId
-    ) {
-      return;
-    }
-
-    const existing = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
-      appState.currentModalActivityId
-    );
-    if (!existing) return;
-
-    const displayTitle = els.inputActTitle?.value.trim() || existing.title || 'aktiviteten';
-    if (els.copyActivityNameDisplay) {
-      els.copyActivityNameDisplay.textContent = `"${displayTitle}"`;
-    }
-
-    const otherPlans = window.DataService.plans
-      .getPlansForSchool(appState.currentSchoolId, {
-        academicYear: 'all',
-        sortBy: 'created_desc'
-      })
-      .filter((p) => p.id !== appState.currentPlanId);
-
-    els.selectCopyTargetPlan.innerHTML = '';
-
-    if (otherPlans.length === 0) {
-      const emptyOpt = document.createElement('option');
-      emptyOpt.value = '';
-      emptyOpt.textContent = 'Inga andra planeringar finns på denna skola';
-      els.selectCopyTargetPlan.appendChild(emptyOpt);
-      els.selectCopyTargetPlan.disabled = true;
-      els.btnConfirmCopyActivity.disabled = true;
-      els.copyActivityError.textContent =
-        'Skolan har bara en planering just nu. Skapa först en ny läsårsplanering i översikten för att kunna kopiera hit.';
-      els.copyActivityError.hidden = false;
-    } else {
-      otherPlans.forEach((p) => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = `Läsår ${p.academicYear} – ${p.name}`;
-        els.selectCopyTargetPlan.appendChild(opt);
-      });
-      els.selectCopyTargetPlan.disabled = false;
-      els.btnConfirmCopyActivity.disabled = false;
-      els.copyActivityError.hidden = true;
-    }
-
-    els.copyActivityModalBackdrop.hidden = false;
-    syncBodyScrollLock();
-    setTimeout(() => {
-      if (!els.selectCopyTargetPlan.disabled) {
-        els.selectCopyTargetPlan.focus();
-      }
-    }, 50);
-  }
-
-  function closeCopyActivityModal() {
-    if (els.copyActivityModalBackdrop) {
-      els.copyActivityModalBackdrop.hidden = true;
-    }
-    if (els.copyActivityError) {
-      els.copyActivityError.hidden = true;
-    }
-    syncBodyScrollLock();
-  }
-
-  async function handleCopyActivitySubmit(e) {
-    e.preventDefault();
-    if (!appState.isEditMode || !appState.currentPlanId || !appState.currentModalActivityId) {
-      return;
-    }
-
-    const targetPlanId = els.selectCopyTargetPlan.value;
-    if (!targetPlanId) {
-      els.copyActivityError.textContent = 'Välj vilken planering aktiviteten ska kopieras till.';
-      els.copyActivityError.hidden = false;
-      return;
-    }
-
-    const existing = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
-      appState.currentModalActivityId
-    );
-    if (!existing) {
-      els.copyActivityError.textContent = 'Kunde inte hitta aktiviteten som ska kopieras.';
-      els.copyActivityError.hidden = false;
-      return;
-    }
-
+  function buildCurrentEditActivitySnapshot(existingActivity = null) {
     if (appState.isMultiActivityDraft) {
       syncCurrentSubactivityFromInputs();
     }
-
     const plan = getActivePlan();
-    const execWeek = Number(els.selectActExecWeek?.value) || existing.executionWeek;
+    const execWeek =
+      Number(els.selectActExecWeek?.value) || existingActivity?.executionWeek || 36;
     const endWeek = appState.isMultiActivityDraft
       ? Math.max(execWeek, Number(els.selectActEndWeek?.value) || execWeek)
       : execWeek;
 
-    const draftSnapshot = {
-      ...existing,
-      term: plan?.selectedTerm || existing.term || 'ht',
+    return {
+      ...(existingActivity || {}),
+      term:
+        existingActivity?.term === 'vt'
+          ? 'vt'
+          : existingActivity?.term === 'ht'
+          ? 'ht'
+          : appState.currentModalTermDraft === 'vt'
+          ? 'vt'
+          : 'ht',
       labelId: els.inputActLabel
         ? els.inputActLabel.value
-        : appState.selectedLabelIdDraft || existing.labelId || 'ovrigt',
+        : appState.selectedLabelIdDraft || existingActivity?.labelId || 'ovrigt',
       status: els.inputActStatus
         ? els.inputActStatus.value
-        : appState.selectedStatusDraft || existing.status || 'planned',
+        : appState.selectedStatusDraft || existingActivity?.status || 'planned',
       lessonsLearned: els.inputActLessons
         ? els.inputActLessons.value.trim()
-        : existing.lessonsLearned || '',
-      title: els.inputActTitle?.value.trim() || existing.title,
-      rowId: els.selectActRow?.value || existing.rowId,
+        : existingActivity?.lessonsLearned || '',
+      title: els.inputActTitle?.value.trim() || existingActivity?.title || '',
+      rowId: els.selectActRow?.value || existingActivity?.rowId || 'genomforande',
       isMultiActivity: appState.isMultiActivityDraft,
       executionWeek: execWeek,
       endWeek,
@@ -6109,6 +7354,484 @@
           }))
         : []
     };
+  }
+
+  function populateCopyWeekSelects(targetPlan, targetTerm, selectedExec, selectedEnd, selectedPlan) {
+    const ctx = window.DuplicationHelper.getTargetTermContext(
+      targetPlan.schoolId,
+      targetPlan.academicYear,
+      targetTerm
+    );
+    const weeks = ctx.weeks || [];
+
+    els.selectCopyExecWeek.innerHTML = '';
+    weeks.forEach((w) => {
+      const opt = document.createElement('option');
+      opt.value = String(w.weekNumber);
+      const brk = w.calendarMeta?.isBreakWeek ? ` (${w.calendarMeta.breakNames[0]})` : '';
+      opt.textContent = `V. ${w.weekNumber} (${w.intervalText})${brk}`;
+      if (w.weekNumber === Number(selectedExec)) opt.selected = true;
+      els.selectCopyExecWeek.appendChild(opt);
+    });
+
+    const chosenStart = Number(els.selectCopyExecWeek.value) || weeks[0]?.weekNumber || 36;
+    const chosenEnd = Math.max(chosenStart, Number(selectedEnd) || chosenStart);
+
+    els.selectCopyEndWeek.innerHTML = '';
+    weeks.forEach((w) => {
+      if (w.weekNumber >= chosenStart) {
+        const opt = document.createElement('option');
+        opt.value = String(w.weekNumber);
+        opt.textContent = `V. ${w.weekNumber} (${w.intervalText})`;
+        if (w.weekNumber === chosenEnd) opt.selected = true;
+        els.selectCopyEndWeek.appendChild(opt);
+      }
+    });
+
+    els.selectCopyPlanWeek.innerHTML = '';
+    const noneOpt = document.createElement('option');
+    noneOpt.value = '';
+    noneOpt.textContent = 'Ingen planeringsvecka';
+    els.selectCopyPlanWeek.appendChild(noneOpt);
+
+    weeks.forEach((w) => {
+      const opt = document.createElement('option');
+      opt.value = String(w.weekNumber);
+      opt.textContent = `V. ${w.weekNumber} (${w.intervalText})`;
+      if (selectedPlan && w.weekNumber === Number(selectedPlan)) opt.selected = true;
+      els.selectCopyPlanWeek.appendChild(opt);
+    });
+
+    if (weeks.length > 0 && els.inputCopyExactDate) {
+      els.inputCopyExactDate.min = weeks[0].mondayISO;
+      els.inputCopyExactDate.max = weeks[weeks.length - 1].sundayISO;
+    }
+
+    return ctx;
+  }
+
+  function updateCopyThemeSubsNote() {
+    const snap = appState.copyModalDraftSnapshot;
+    if (!els.copyThemeSubsNote) return;
+    if (!snap || !snap.isMultiActivity || !appState.copyModalSubActivities.length) {
+      els.copyThemeSubsNote.hidden = true;
+      els.copyThemeSubsNote.innerHTML = '';
+      return;
+    }
+    const itemsHtml = appState.copyModalSubActivities
+      .map((s) => {
+        const dTxt = s.exactDate ? ` (${window.DateUtils.formatExactDateShort(s.exactDate)})` : '';
+        return `<strong>${escapeHtml(s.title)}</strong>: V. ${s.week}${escapeHtml(dTxt)}`;
+      })
+      .join(' • ');
+    els.copyThemeSubsNote.innerHTML = `Delaktiviteter i temat anpassas automatiskt: ${itemsHtml}`;
+    els.copyThemeSubsNote.hidden = false;
+  }
+
+  function updateCopyCalendarWarning() {
+    const targetPlanId = els.selectCopyTargetPlan?.value;
+    const snap = appState.copyModalDraftSnapshot;
+    if (!targetPlanId || !snap || !window.DuplicationHelper) {
+      renderConflictWarningBox(els.copyCalendarWarning, []);
+      return;
+    }
+    const targetPlan = window.DataService.plans.getPlanById(targetPlanId);
+    if (!targetPlan) {
+      renderConflictWarningBox(els.copyCalendarWarning, []);
+      return;
+    }
+
+    const targetTerm = els.selectCopyTargetTerm.value || 'ht';
+    const execWeek = Number(els.selectCopyExecWeek.value);
+    const endWeek = snap.isMultiActivity
+      ? Math.max(execWeek, Number(els.selectCopyEndWeek.value) || execWeek)
+      : execWeek;
+    const exactDate = snap.isMultiActivity ? '' : els.inputCopyExactDate.value || '';
+
+    const warnings = window.DuplicationHelper.checkProposalConflicts({
+      schoolId: targetPlan.schoolId,
+      targetAcademicYear: targetPlan.academicYear,
+      term: targetTerm,
+      isMultiActivity: snap.isMultiActivity,
+      executionWeek: execWeek,
+      endWeek,
+      exactDate
+    });
+
+    if (snap.isMultiActivity && appState.copyModalSubActivities.length > 0) {
+      const seen = new Set(warnings.map((w) => w.message));
+      appState.copyModalSubActivities.forEach((sub) => {
+        const subWarns = window.DuplicationHelper.checkProposalConflicts({
+          schoolId: targetPlan.schoolId,
+          targetAcademicYear: targetPlan.academicYear,
+          term: targetTerm,
+          isMultiActivity: false,
+          executionWeek: sub.week,
+          endWeek: sub.week,
+          exactDate: sub.exactDate || ''
+        });
+        subWarns.forEach((w) => {
+          const labelled = `${sub.title}: ${w.message}`;
+          if (!seen.has(labelled) && !seen.has(w.message)) {
+            seen.add(labelled);
+            warnings.push({ ...w, message: labelled });
+          }
+        });
+      });
+    }
+
+    renderConflictWarningBox(els.copyCalendarWarning, warnings);
+  }
+
+  function populateCopyPlacementForSelectedTarget() {
+    const targetPlanId = els.selectCopyTargetPlan.value;
+    const snap = appState.copyModalDraftSnapshot;
+    const sourcePlan = getActivePlan();
+
+    if (!targetPlanId || !snap || !sourcePlan) {
+      if (els.copyPlacementSection) els.copyPlacementSection.hidden = true;
+      return;
+    }
+
+    const targetPlan = window.DataService.plans.getPlanById(targetPlanId);
+    if (!targetPlan) {
+      if (els.copyPlacementSection) els.copyPlacementSection.hidden = true;
+      return;
+    }
+
+    const isDifferentYear = targetPlan.academicYear !== sourcePlan.academicYear;
+    const targetTerm = snap.term || 'ht';
+    els.selectCopyTargetTerm.value = targetTerm;
+
+    const ctx = window.DuplicationHelper.getTargetTermContext(
+      targetPlan.schoolId,
+      targetPlan.academicYear,
+      targetTerm
+    );
+    const weeks = ctx.weeks || [];
+
+    const clampedExec = window.DuplicationHelper.clampWeekToTargetWeeks(
+      snap.executionWeek,
+      weeks
+    );
+    const clampedEnd = snap.isMultiActivity
+      ? window.DuplicationHelper.clampWeekToTargetWeeks(snap.endWeek || snap.executionWeek, weeks)
+      : clampedExec;
+    const clampedPlan = snap.planningWeek
+      ? window.DuplicationHelper.clampWeekToTargetWeeks(snap.planningWeek, weeks)
+      : null;
+
+    let proposedExec = clampedExec.weekNumber;
+    let proposedEnd = Math.max(proposedExec, clampedEnd.weekNumber);
+    let proposedPlan = clampedPlan ? clampedPlan.weekNumber : '';
+    let proposedExactDate = '';
+    let shiftedDateFlag = false;
+
+    if (!snap.isMultiActivity && snap.exactDate) {
+      if (isDifferentYear) {
+        const shifted = window.DuplicationHelper.shiftDateToTargetYear(
+          snap.exactDate,
+          targetTerm,
+          targetPlan.academicYear,
+          weeks
+        );
+        proposedExactDate = shifted.date;
+        if (shifted.weekNumber) proposedExec = shifted.weekNumber;
+        shiftedDateFlag = shifted.wasShifted;
+      } else {
+        proposedExactDate = snap.exactDate;
+      }
+    }
+
+    // Skift även delaktiviteters veckor/datum om det är ett tema
+    appState.copyModalSubActivities = (snap.subActivities || []).map((sub) => {
+      const cSub = window.DuplicationHelper.clampWeekToTargetWeeks(
+        sub.week || snap.executionWeek,
+        weeks
+      );
+      let sWeek = Math.min(proposedEnd, Math.max(proposedExec, cSub.weekNumber));
+      let sDate = '';
+      if (sub.exactDate) {
+        if (isDifferentYear) {
+          const sShift = window.DuplicationHelper.shiftDateToTargetYear(
+            sub.exactDate,
+            targetTerm,
+            targetPlan.academicYear,
+            weeks
+          );
+          sDate = sShift.date;
+          if (sShift.weekNumber) {
+            sWeek = Math.min(proposedEnd, Math.max(proposedExec, sShift.weekNumber));
+          }
+          if (sShift.wasShifted) shiftedDateFlag = true;
+        } else {
+          sDate = sub.exactDate;
+        }
+      }
+      return { ...sub, week: sWeek, exactDate: sDate };
+    });
+
+    if (els.labelCopyExecWeek) {
+      els.labelCopyExecWeek.textContent = snap.isMultiActivity
+        ? 'Startvecka (tema) *'
+        : 'Genomförandevecka *';
+    }
+    els.groupCopyEndWeek.hidden = !snap.isMultiActivity;
+    els.groupCopyExactDate.hidden = snap.isMultiActivity;
+
+    populateCopyWeekSelects(targetPlan, targetTerm, proposedExec, proposedEnd, proposedPlan);
+    els.inputCopyExactDate.value = proposedExactDate;
+
+    if (els.copyYearShiftPill) {
+      if (isDifferentYear && shiftedDateFlag) {
+        els.copyYearShiftPill.textContent = `Datum flyttat till ${targetPlan.academicYear}`;
+        els.copyYearShiftPill.hidden = false;
+      } else if (isDifferentYear) {
+        els.copyYearShiftPill.textContent = `Mål-läsår ${targetPlan.academicYear}`;
+        els.copyYearShiftPill.hidden = false;
+      } else {
+        els.copyYearShiftPill.hidden = true;
+      }
+    }
+
+    updateCopyThemeSubsNote();
+    updateCopyCalendarWarning();
+    els.copyPlacementSection.hidden = false;
+  }
+
+  function handleCopyTargetTermChange() {
+    const targetPlan = window.DataService.plans.getPlanById(els.selectCopyTargetPlan.value);
+    const snap = appState.copyModalDraftSnapshot;
+    if (!targetPlan || !snap) return;
+
+    const newTerm = els.selectCopyTargetTerm.value;
+    const ctx = window.DuplicationHelper.getTargetTermContext(
+      targetPlan.schoolId,
+      targetPlan.academicYear,
+      newTerm
+    );
+    const weeks = ctx.weeks || [];
+    const defaultWeek =
+      weeks[Math.min(4, Math.max(0, weeks.length - 1))]?.weekNumber || 36;
+    const spanLen = snap.isMultiActivity
+      ? Math.max(0, (snap.endWeek || snap.executionWeek) - snap.executionWeek)
+      : 0;
+    const newStart = newTerm === snap.term
+      ? window.DuplicationHelper.clampWeekToTargetWeeks(snap.executionWeek, weeks).weekNumber
+      : defaultWeek;
+    const newEnd = window.DuplicationHelper.clampWeekToTargetWeeks(
+      newStart + spanLen,
+      weeks
+    ).weekNumber;
+
+    populateCopyWeekSelects(targetPlan, newTerm, newStart, newEnd, '');
+    els.inputCopyExactDate.value = '';
+
+    if (snap.isMultiActivity) {
+      appState.copyModalSubActivities = (snap.subActivities || []).map((sub) => {
+        const offset = Math.max(0, (Number(sub.week) || snap.executionWeek) - snap.executionWeek);
+        const clamped = window.DuplicationHelper.clampWeekToTargetWeeks(
+          newStart + offset,
+          weeks
+        ).weekNumber;
+        return {
+          ...sub,
+          week: Math.min(newEnd, Math.max(newStart, clamped)),
+          exactDate: ''
+        };
+      });
+      updateCopyThemeSubsNote();
+    }
+
+    updateCopyCalendarWarning();
+  }
+
+  function handleCopyExecWeekChange() {
+    const targetPlan = window.DataService.plans.getPlanById(els.selectCopyTargetPlan.value);
+    const snap = appState.copyModalDraftSnapshot;
+    if (!targetPlan || !snap) return;
+
+    const targetTerm = els.selectCopyTargetTerm.value;
+    const newStart = Number(els.selectCopyExecWeek.value);
+    const currentEnd = Number(els.selectCopyEndWeek.value) || newStart;
+    const ctx = window.DuplicationHelper.getTargetTermContext(
+      targetPlan.schoolId,
+      targetPlan.academicYear,
+      targetTerm
+    );
+    const weeks = ctx.weeks || [];
+
+    if (snap.isMultiActivity) {
+      const targetEnd = Math.max(newStart, currentEnd);
+      els.selectCopyEndWeek.innerHTML = '';
+      weeks.forEach((w) => {
+        if (w.weekNumber >= newStart) {
+          const opt = document.createElement('option');
+          opt.value = String(w.weekNumber);
+          opt.textContent = `V. ${w.weekNumber} (${w.intervalText})`;
+          if (w.weekNumber === targetEnd) opt.selected = true;
+          els.selectCopyEndWeek.appendChild(opt);
+        }
+      });
+      appState.copyModalSubActivities.forEach((sub) => {
+        if (sub.week < newStart) sub.week = newStart;
+        if (sub.week > targetEnd) sub.week = targetEnd;
+      });
+      updateCopyThemeSubsNote();
+    } else if (els.inputCopyExactDate.value) {
+      const targetWObj = weeks.find((w) => w.weekNumber === newStart);
+      const moved = shiftIsoDateToWeekSameWeekday(els.inputCopyExactDate.value, targetWObj);
+      els.inputCopyExactDate.value = moved || '';
+    }
+
+    updateCopyCalendarWarning();
+  }
+
+  function handleCopyEndWeekChange() {
+    const snap = appState.copyModalDraftSnapshot;
+    if (!snap || !snap.isMultiActivity) return;
+    const startW = Number(els.selectCopyExecWeek.value);
+    const endW = Math.max(startW, Number(els.selectCopyEndWeek.value) || startW);
+    appState.copyModalSubActivities.forEach((sub) => {
+      if (sub.week < startW) sub.week = startW;
+      if (sub.week > endW) sub.week = endW;
+    });
+    updateCopyThemeSubsNote();
+    updateCopyCalendarWarning();
+  }
+
+  function handleCopyExactDateChange() {
+    const val = els.inputCopyExactDate.value;
+    if (val) {
+      const info = window.DateUtils.getWeekInfoFromISODate(val);
+      if (info) {
+        const hasOption = Array.from(els.selectCopyExecWeek.options).some(
+          (o) => Number(o.value) === info.weekNumber
+        );
+        if (hasOption) {
+          els.selectCopyExecWeek.value = String(info.weekNumber);
+        }
+      }
+    }
+    updateCopyCalendarWarning();
+  }
+
+  function openCopyActivityModal() {
+    if (
+      !appState.isEditMode ||
+      !appState.currentSchoolId ||
+      !appState.currentPlanId ||
+      !appState.currentModalActivityId
+    ) {
+      return;
+    }
+
+    const existing = window.DataService.activities.getActivityById(
+      appState.currentPlanId,
+      appState.currentModalActivityId
+    );
+    if (!existing) return;
+
+    const draftSnapshot = buildCurrentEditActivitySnapshot(existing);
+    appState.copyModalDraftSnapshot = draftSnapshot;
+    appState.copyModalSubActivities = [];
+
+    if (els.copyActivityNameDisplay) {
+      els.copyActivityNameDisplay.textContent = `"${draftSnapshot.title || existing.title}"`;
+    }
+    if (els.chkCopyResetChecklist) els.chkCopyResetChecklist.checked = true;
+    if (els.chkCopyIncludeAttachments) els.chkCopyIncludeAttachments.checked = true;
+
+    const otherPlans = window.DataService.plans
+      .getPlansForSchool(appState.currentSchoolId, {
+        academicYear: 'all',
+        sortBy: 'created_desc'
+      })
+      .filter((p) => p.id !== appState.currentPlanId);
+
+    els.selectCopyTargetPlan.innerHTML = '';
+
+    if (otherPlans.length === 0) {
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = 'Inga andra planeringar finns på denna skola';
+      els.selectCopyTargetPlan.appendChild(emptyOpt);
+      els.selectCopyTargetPlan.disabled = true;
+      els.btnConfirmCopyActivity.disabled = true;
+      els.copyPlacementSection.hidden = true;
+      els.copyActivityError.textContent =
+        'Skolan har bara en planering just nu. Skapa först en ny läsårsplanering i översikten för att kunna kopiera hit.';
+      els.copyActivityError.hidden = false;
+    } else {
+      otherPlans.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `Läsår ${p.academicYear} – ${p.name}`;
+        els.selectCopyTargetPlan.appendChild(opt);
+      });
+      els.selectCopyTargetPlan.disabled = false;
+      els.btnConfirmCopyActivity.disabled = false;
+      els.copyActivityError.hidden = true;
+      populateCopyPlacementForSelectedTarget();
+    }
+
+    els.copyActivityModalBackdrop.hidden = false;
+    syncBodyScrollLock();
+    setTimeout(() => {
+      if (!els.selectCopyTargetPlan.disabled) {
+        els.selectCopyTargetPlan.focus();
+      }
+    }, 50);
+  }
+
+  function closeCopyActivityModal() {
+    if (els.copyActivityModalBackdrop) {
+      els.copyActivityModalBackdrop.hidden = true;
+    }
+    if (els.copyActivityError) {
+      els.copyActivityError.hidden = true;
+    }
+    appState.copyModalDraftSnapshot = null;
+    appState.copyModalSubActivities = [];
+    syncBodyScrollLock();
+  }
+
+  async function handleCopyActivitySubmit(e) {
+    e.preventDefault();
+    if (!appState.isEditMode || !appState.currentPlanId || !appState.currentModalActivityId) {
+      return;
+    }
+
+    const targetPlanId = els.selectCopyTargetPlan.value;
+    if (!targetPlanId) {
+      els.copyActivityError.textContent = 'Välj vilken planering aktiviteten ska kopieras till.';
+      els.copyActivityError.hidden = false;
+      return;
+    }
+
+    const existing = window.DataService.activities.getActivityById(
+      appState.currentPlanId,
+      appState.currentModalActivityId
+    );
+    const draftSnapshot =
+      appState.copyModalDraftSnapshot || buildCurrentEditActivitySnapshot(existing);
+    if (!draftSnapshot) {
+      els.copyActivityError.textContent = 'Kunde inte hitta aktiviteten som ska kopieras.';
+      els.copyActivityError.hidden = false;
+      return;
+    }
+
+    const targetTerm = els.selectCopyTargetTerm.value || draftSnapshot.term || 'ht';
+    const execWeek = Number(els.selectCopyExecWeek.value) || draftSnapshot.executionWeek;
+    const endWeek = draftSnapshot.isMultiActivity
+      ? Math.max(execWeek, Number(els.selectCopyEndWeek.value) || execWeek)
+      : execWeek;
+    const planWeek = els.selectCopyPlanWeek.value
+      ? Number(els.selectCopyPlanWeek.value)
+      : null;
+    const exactDate = draftSnapshot.isMultiActivity ? '' : els.inputCopyExactDate.value || '';
+    const resetChecklists = Boolean(els.chkCopyResetChecklist?.checked);
+    const includeAttachments = Boolean(els.chkCopyIncludeAttachments?.checked);
 
     const btn = els.btnConfirmCopyActivity;
     const prevBtnText = btn ? btn.textContent : '';
@@ -6121,7 +7844,19 @@
       const result = await window.DataService.activities.copyActivityToPlan(
         appState.currentPlanId,
         draftSnapshot,
-        targetPlanId
+        targetPlanId,
+        {
+          targetTerm,
+          executionWeek: execWeek,
+          endWeek,
+          planningWeek: planWeek,
+          exactDate,
+          resetChecklists,
+          includeAttachments,
+          subActivitiesOverride: draftSnapshot.isMultiActivity
+            ? appState.copyModalSubActivities
+            : null
+        }
       );
 
       if (!result.ok) {
@@ -6134,7 +7869,7 @@
       closeCopyActivityModal();
       renderAuthenticatedApp();
       showToast(
-        `Aktiviteten "${draftSnapshot.title}" har kopierats till "${result.targetPlanName}" (${result.targetAcademicYear})!`
+        `Aktiviteten "${draftSnapshot.title}" har kopierats till "${result.targetPlanName}" (${result.targetAcademicYear}, V. ${execWeek})!`
       );
     } catch (err) {
       console.error('Fel vid kopiering av aktivitet:', err);
@@ -6143,9 +7878,334 @@
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = prevBtnText || 'Kopiera aktivitet';
+        btn.textContent = prevBtnText || 'Bekräfta & kopiera aktivitet';
       }
     }
+  }
+
+  // =========================================================================
+  // B3: AVSKALADE AKTIVITETSMALLAR (Val vid skapande + Modal 12 + Modal 13)
+  // =========================================================================
+
+  function populateTemplateSelector() {
+    if (!els.selectActivityTemplate || !appState.currentSchoolId || !window.DataService.templates) {
+      return;
+    }
+    const prevValue = els.selectActivityTemplate.value;
+    const templates = window.DataService.templates.getTemplatesForSchool(
+      appState.currentSchoolId
+    );
+
+    els.selectActivityTemplate.innerHTML = '';
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent = 'Tom aktivitet (standard)';
+    els.selectActivityTemplate.appendChild(emptyOpt);
+
+    templates.forEach((tpl) => {
+      const opt = document.createElement('option');
+      opt.value = tpl.id;
+      const checkCount = tpl.isMultiActivity
+        ? (tpl.subActivities || []).reduce(
+            (sum, s) => sum + (Array.isArray(s.checklist) ? s.checklist.length : 0),
+            0
+          )
+        : (tpl.checklist || []).length;
+      const metaPart = tpl.isMultiActivity
+        ? `Tema • ${(tpl.subActivities || []).length} delaktiviteter`
+        : checkCount > 0
+        ? `${checkCount} checklistpunkter`
+        : 'Mall';
+      opt.textContent = `${tpl.name} (${metaPart})`;
+      if (tpl.id === prevValue) opt.selected = true;
+      els.selectActivityTemplate.appendChild(opt);
+    });
+  }
+
+  async function handleActivityTemplateSelectChange() {
+    const templateId = els.selectActivityTemplate.value;
+    const plan = getActivePlan();
+    if (!plan) return;
+
+    const term =
+      appState.currentModalTermDraft === 'vt'
+        ? 'vt'
+        : plan.selectedTerm === 'vt'
+        ? 'vt'
+        : 'ht';
+    const year = getCalendarYearForPlan(plan, term);
+    const { weeks } = getTermWeekDataForPlan(plan, term);
+    const currentRowId = els.selectActRow.value || 'genomforande';
+    const currentExecWeek =
+      Number(els.selectActExecWeek.value) || weeks[0]?.weekNumber || 36;
+
+    if (!templateId) {
+      // Återgå till tom aktivitet (behåll vald rad & genomförandevecka)
+      appState.isMultiActivityDraft = false;
+      appState.activeSubIndex = 0;
+      els.chkIsMultiActivity.checked = false;
+      els.inputActTitle.value = '';
+      els.inputActResponsible.value = '';
+      els.inputActExactDate.value = '';
+      els.inputActDescription.value = '';
+      if (els.inputActLessons) els.inputActLessons.value = '';
+      renderLabelPicker('tradition');
+      updateModalHeaderLabelBadge('tradition');
+      renderStatusPicker('planned');
+      populateActivityModalSelects(term, year, currentRowId, currentExecWeek, currentExecWeek, '');
+      appState.draftChecklist = [];
+      appState.draftAttachments = [];
+      appState.draftSubActivities = [];
+      updateEditFormVisibilityForMode();
+      return;
+    }
+
+    const draft = await window.DataService.templates.materializeTemplateToDraft(templateId, {
+      baseExecutionWeek: currentExecWeek,
+      termWeeks: weeks
+    });
+    if (!draft) return;
+
+    appState.isMultiActivityDraft = Boolean(draft.isMultiActivity);
+    appState.activeSubIndex = 0;
+    els.chkIsMultiActivity.checked = Boolean(draft.isMultiActivity);
+
+    renderLabelPicker(draft.labelId);
+    updateModalHeaderLabelBadge(draft.labelId);
+    renderStatusPicker('planned');
+
+    populateActivityModalSelects(
+      term,
+      year,
+      currentRowId,
+      draft.executionWeek,
+      draft.endWeek || draft.executionWeek,
+      draft.planningWeek || ''
+    );
+
+    els.inputActTitle.value = draft.title || '';
+    els.inputActResponsible.value = draft.responsible || '';
+    els.inputActExactDate.value = '';
+    els.inputActDescription.value = draft.description || '';
+    if (els.inputActLessons) {
+      els.inputActLessons.value = draft.lessonsLearned || '';
+    }
+
+    appState.draftChecklist = Array.isArray(draft.checklist) ? draft.checklist : [];
+    appState.draftAttachments = Array.isArray(draft.attachments) ? draft.attachments : [];
+    appState.draftSubActivities = Array.isArray(draft.subActivities) ? draft.subActivities : [];
+
+    updateEditFormVisibilityForMode();
+
+    const planMsg = draft.planningWeek
+      ? ` Planeringsstart föreslagen till V. ${draft.planningWeek}.`
+      : '';
+    showToast(`Mallen "${draft.title}" har fyllts i.${planMsg}`);
+  }
+
+  // --- Modal 12: Spara aktivitet som mall ---
+
+  function openSaveTemplateModal() {
+    if (!appState.isEditMode || !appState.currentSchoolId) return;
+
+    const snap = buildCurrentEditActivitySnapshot();
+    const totalAtts = snap.isMultiActivity
+      ? (snap.subActivities || []).reduce(
+          (sum, s) => sum + (Array.isArray(s.attachments) ? s.attachments.length : 0),
+          0
+        )
+      : (snap.attachments || []).length;
+
+    els.inputTemplateName.value = snap.title || '';
+    els.saveTemplateError.hidden = true;
+
+    if (totalAtts > 0) {
+      els.saveTemplateAttachWrap.hidden = false;
+      els.chkTemplateIncludeAttachments.checked = true;
+      els.saveTemplateAttachCount.textContent = `(${totalAtts} ${
+        totalAtts === 1 ? 'fil' : 'filer'
+      })`;
+    } else {
+      els.saveTemplateAttachWrap.hidden = true;
+      els.chkTemplateIncludeAttachments.checked = false;
+      els.saveTemplateAttachCount.textContent = '';
+    }
+
+    els.saveTemplateModalBackdrop.hidden = false;
+    syncBodyScrollLock();
+    setTimeout(() => {
+      els.inputTemplateName.focus();
+      els.inputTemplateName.select();
+    }, 50);
+  }
+
+  function closeSaveTemplateModal() {
+    if (els.saveTemplateModalBackdrop) {
+      els.saveTemplateModalBackdrop.hidden = true;
+    }
+    if (els.saveTemplateError) {
+      els.saveTemplateError.hidden = true;
+    }
+    syncBodyScrollLock();
+  }
+
+  async function handleSaveTemplateSubmit(e) {
+    e.preventDefault();
+    if (!appState.isEditMode || !appState.currentSchoolId) return;
+
+    const name = els.inputTemplateName.value.trim();
+    if (!name) {
+      els.saveTemplateError.textContent = 'Ange ett namn på aktivitetsmallen.';
+      els.saveTemplateError.hidden = false;
+      els.inputTemplateName.focus();
+      return;
+    }
+
+    const snap = buildCurrentEditActivitySnapshot();
+    const includeAttachments = Boolean(
+      !els.saveTemplateAttachWrap.hidden && els.chkTemplateIncludeAttachments.checked
+    );
+
+    const btn = els.btnConfirmSaveTemplate;
+    const prevText = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Sparar...';
+    }
+
+    try {
+      const res = await window.DataService.templates.createTemplateFromActivity(
+        appState.currentSchoolId,
+        {
+          name,
+          activityData: snap,
+          includeAttachments
+        }
+      );
+
+      if (!res.ok) {
+        els.saveTemplateError.textContent = res.error || 'Kunde inte spara mallen.';
+        els.saveTemplateError.hidden = false;
+        return;
+      }
+
+      closeSaveTemplateModal();
+      populateTemplateSelector();
+      showToast(`Aktivitetsmallen "${res.template.name}" har sparats på skolan!`);
+    } catch (err) {
+      console.error('Fel vid sparande av aktivitetsmall:', err);
+      els.saveTemplateError.textContent = 'Ett oväntat fel uppstod vid sparandet.';
+      els.saveTemplateError.hidden = false;
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = prevText || 'Spara mall';
+      }
+    }
+  }
+
+  // --- Modal 13: Hantera skolans aktivitetsmallar ---
+
+  function openManageTemplatesModal() {
+    if (!appState.currentSchoolId) return;
+    renderManageTemplatesList();
+    els.manageTemplatesModalBackdrop.hidden = false;
+    syncBodyScrollLock();
+  }
+
+  function closeManageTemplatesModal() {
+    if (els.manageTemplatesModalBackdrop) {
+      els.manageTemplatesModalBackdrop.hidden = true;
+    }
+    syncBodyScrollLock();
+  }
+
+  function renderManageTemplatesList() {
+    if (!els.manageTemplatesList || !appState.currentSchoolId || !window.DataService.templates) {
+      return;
+    }
+
+    const templates = window.DataService.templates.getTemplatesForSchool(
+      appState.currentSchoolId
+    );
+    els.manageTemplatesList.innerHTML = '';
+
+    if (templates.length === 0) {
+      els.manageTemplatesList.innerHTML =
+        '<div class="checklist-empty-msg">Det finns inga sparade aktivitetsmallar ännu. Öppna valfri aktivitet i redigeringsläge och klicka på "Spara som mall" för att skapa en.</div>';
+      return;
+    }
+
+    templates.forEach((tpl) => {
+      const labelMeta = getLabelMeta(tpl.labelId);
+      const checkCount = tpl.isMultiActivity
+        ? (tpl.subActivities || []).reduce(
+            (sum, s) => sum + (Array.isArray(s.checklist) ? s.checklist.length : 0),
+            0
+          )
+        : (tpl.checklist || []).length;
+      const fileCount = tpl.isMultiActivity
+        ? (tpl.subActivities || []).reduce(
+            (sum, s) => sum + (Array.isArray(s.attachments) ? s.attachments.length : 0),
+            0
+          )
+        : (tpl.attachments || []).length;
+
+      const metaParts = [];
+      if (tpl.isMultiActivity) {
+        metaParts.push(`Tema (${(tpl.subActivities || []).length} delaktiviteter)`);
+      }
+      if (checkCount > 0) {
+        metaParts.push(`${checkCount} checklistpunkter`);
+      }
+      if (fileCount > 0) {
+        metaParts.push(`${fileCount} ${fileCount === 1 ? 'fil' : 'filer'}`);
+      }
+      if (tpl.recommendedPlanningOffsetWeeks > 0) {
+        metaParts.push(`Planeringsstart ~${tpl.recommendedPlanningOffsetWeeks} v. före`);
+      }
+
+      const row = document.createElement('div');
+      row.className = `manage-template-row label-theme-${labelMeta.id}`;
+      row.innerHTML = `
+        <div class="manage-template-info">
+          <div class="manage-template-name-line">
+            <span class="manage-template-name">${escapeHtml(tpl.name)}</span>
+            <span class="activity-label-pill label-theme-${labelMeta.id}">${escapeHtml(
+        labelMeta.name
+      )}</span>
+          </div>
+          <span class="manage-template-meta">${escapeHtml(
+        metaParts.join(' • ') || 'Grundmall'
+      )}</span>
+        </div>
+        ${
+          appState.isEditMode
+            ? `<button type="button" class="btn btn-danger-ghost btn-sm" data-delete-tpl="${escapeHtml(
+                tpl.id
+              )}">Ta bort</button>`
+            : ''
+        }
+      `;
+
+      const delBtn = row.querySelector('[data-delete-tpl]');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          if (
+            window.confirm(
+              `Vill du ta bort mallen "${tpl.name}"?\n\nBefintliga aktiviteter i planeringarna påverkas inte.`
+            )
+          ) {
+            window.DataService.templates.deleteTemplate(tpl.id);
+            renderManageTemplatesList();
+            populateTemplateSelector();
+            showToast(`Mallen "${tpl.name}" har tagits bort.`);
+          }
+        });
+      }
+
+      els.manageTemplatesList.appendChild(row);
+    });
   }
 
   // =========================================================================
@@ -6380,11 +8440,23 @@
 
   function buildPlanPrintHtml(school, plan, viewMode = 'list') {
     const term = plan.selectedTerm || 'ht';
-    const year = getCalendarYearForPlan(plan, term);
-    const termName = term === 'ht' ? `Hösttermin ${year}` : `Vårtermin ${year}`;
+    const { htYear, vtYear } = window.DateUtils.parseAcademicYear(plan.academicYear, 2026);
+    const year = term === 'vt' ? vtYear : htYear;
+    const termName =
+      term === 'full'
+        ? `Hela läsåret ${plan.academicYear}`
+        : term === 'ht'
+        ? `Hösttermin ${htYear}`
+        : `Vårtermin ${vtYear}`;
     const termWeekData = getTermWeekDataForPlan(plan, term);
     const weekMap = new Map();
-    termWeekData.weeks.forEach((w) => weekMap.set(w.weekNumber, w));
+    termWeekData.weeks.forEach((w) => {
+      if (!w.isDivider) {
+        weekMap.set(`${w.term}-${w.weekNumber}`, w);
+      }
+    });
+    const lookupPrintWeek = (actTerm, weekNum) =>
+      weekMap.get(`${actTerm === 'vt' ? 'vt' : 'ht'}-${weekNum}`) || null;
 
     const rows = window.DataService.plans.getRowsForPlan(plan.id);
     const rowMap = new Map();
@@ -6430,15 +8502,18 @@
     let overviewMatrixHtml = '';
     if (viewMode === 'overview') {
       const selectableRows = rows.filter((r) => r.id !== 'borja_planera');
-      const activeWeeks = termWeekData.weeks.filter((w) =>
-        activitiesToPrint.some((act) => {
-          if (act.planningWeek === w.weekNumber) return true;
-          if (act.isMultiActivity) {
-            const endW = act.endWeek || act.executionWeek;
-            return w.weekNumber >= act.executionWeek && w.weekNumber <= endW;
-          }
-          return act.executionWeek === w.weekNumber;
-        })
+      const activeWeeks = termWeekData.weeks.filter(
+        (w) =>
+          !w.isDivider &&
+          activitiesToPrint.some((act) => {
+            if ((act.term === 'vt' ? 'vt' : 'ht') !== w.term) return false;
+            if (act.planningWeek === w.weekNumber) return true;
+            if (act.isMultiActivity) {
+              const endW = act.endWeek || act.executionWeek;
+              return w.weekNumber >= act.executionWeek && w.weekNumber <= endW;
+            }
+            return act.executionWeek === w.weekNumber;
+          })
       );
 
       if (activeWeeks.length > 0) {
@@ -6449,7 +8524,11 @@
         const bodyRowsHtml = activeWeeks
           .map((w) => {
             const planningItems = activitiesToPrint
-              .filter((act) => act.planningWeek === w.weekNumber)
+              .filter(
+                (act) =>
+                  (act.term === 'vt' ? 'vt' : 'ht') === w.term &&
+                  act.planningWeek === w.weekNumber
+              )
               .map(
                 (act) =>
                   `<div>• <strong>${escapeHtml(act.title)}</strong> (inför V. ${
@@ -6461,6 +8540,7 @@
             const execColsHtml = selectableRows
               .map((r) => {
                 const cellActs = activitiesToPrint.filter((act) => {
+                  if ((act.term === 'vt' ? 'vt' : 'ht') !== w.term) return false;
                   if (act.rowId !== r.id) return false;
                   if (act.isMultiActivity) {
                     const endW = act.endWeek || act.executionWeek;
@@ -6530,11 +8610,12 @@
     } else {
       const itemsHtml = activitiesToPrint
         .map((act) => {
+          const actTerm = act.term === 'vt' ? 'vt' : 'ht';
           const labelMeta = getLabelMeta(act.labelId);
           const rowObj = rowMap.get(act.rowId);
           const rowName = rowObj ? rowObj.name : 'Att genomföra';
-          const execWObj = weekMap.get(act.executionWeek);
-          const endWObj = act.endWeek ? weekMap.get(act.endWeek) : execWObj;
+          const execWObj = lookupPrintWeek(actTerm, act.executionWeek);
+          const endWObj = act.endWeek ? lookupPrintWeek(actTerm, act.endWeek) : execWObj;
 
           let periodStr = execWObj
             ? `V. ${act.executionWeek} (${execWObj.intervalText})`
@@ -6571,7 +8652,7 @@
             const sortedSubs = sortSubActivitiesChronologically(act.subActivities);
             const subCards = sortedSubs
               .map(({ sub }, sIdx) => {
-                const subW = weekMap.get(Number(sub.week));
+                const subW = lookupPrintWeek(actTerm, Number(sub.week));
                 const subInt = subW ? ` (${subW.intervalText})` : '';
                 const subDate = sub.exactDate
                   ? ` • 📅 ${window.DateUtils.formatExactDateShort(sub.exactDate)}`
@@ -6744,6 +8825,9 @@
       clearTimeout(printFallbackTimer);
       printFallbackTimer = null;
     }
+    if (window.PrintPoster && typeof window.PrintPoster.resetDynamicPageStyle === 'function') {
+      window.PrintPoster.resetDynamicPageStyle();
+    }
     document.body.classList.remove('is-printing');
     delete document.body.dataset.printMode;
     if (els.printSheetContainer) {
@@ -6762,18 +8846,67 @@
     );
     if (!plan || !activity || !els.printSheetContainer) return;
 
+    if (window.PrintPoster && typeof window.PrintPoster.resetDynamicPageStyle === 'function') {
+      window.PrintPoster.resetDynamicPageStyle();
+    }
     els.printSheetContainer.innerHTML = buildActivityPrintHtml(school, plan, activity);
     triggerPrintSheet('activity');
   }
 
-  function handlePrintCurrentPlan() {
+  function handlePrintCurrentPlanA4() {
     const school = getActiveSchool();
     const plan = getActivePlan();
     if (!plan || !els.printSheetContainer) return;
 
+    if (window.PrintPoster && typeof window.PrintPoster.resetDynamicPageStyle === 'function') {
+      window.PrintPoster.resetDynamicPageStyle();
+    }
     const viewMode = appState.activeView === 'list' ? 'list' : 'overview';
     els.printSheetContainer.innerHTML = buildPlanPrintHtml(school, plan, viewMode);
     triggerPrintSheet(viewMode === 'list' ? 'plan-list' : 'plan-overview');
+  }
+
+  function openA3PosterPreviewModal() {
+    const school = getActiveSchool();
+    const plan = getActivePlan();
+    if (!plan || !window.PrintPoster || !els.a3PreviewModalBackdrop || !els.a3PreviewStage) {
+      return;
+    }
+    els.a3PreviewStage.innerHTML = window.PrintPoster.buildA3PosterHtml({
+      school,
+      plan,
+      dataService: window.DataService,
+      dateUtils: window.DateUtils,
+      schoolCalendar: window.SchoolCalendar
+    });
+    els.a3PreviewModalBackdrop.hidden = false;
+    syncBodyScrollLock();
+  }
+
+  function closeA3PosterPreviewModal() {
+    if (els.a3PreviewModalBackdrop) {
+      els.a3PreviewModalBackdrop.hidden = true;
+    }
+    if (els.a3PreviewStage) {
+      els.a3PreviewStage.innerHTML = '';
+    }
+    syncBodyScrollLock();
+  }
+
+  function handlePrintCurrentPlanA3() {
+    const school = getActiveSchool();
+    const plan = getActivePlan();
+    if (!plan || !els.printSheetContainer || !window.PrintPoster) return;
+
+    window.PrintPoster.applyA3LandscapePageStyle();
+    els.printSheetContainer.innerHTML = window.PrintPoster.buildA3PosterHtml({
+      school,
+      plan,
+      dataService: window.DataService,
+      dateUtils: window.DateUtils,
+      schoolCalendar: window.SchoolCalendar
+    });
+    triggerPrintSheet('plan-a3-poster');
   }
 
   function handleWindowBeforePrint() {
@@ -6781,12 +8914,16 @@
     if (document.body.classList.contains('is-printing') && els.printSheetContainer && !els.printSheetContainer.hidden) {
       return;
     }
-    if (appState.isFileLibraryOpen) {
+    if (appState.isFileLibraryOpen || appState.isSchoolOverviewOpen) {
       return;
     }
     const school = getActiveSchool();
     const plan = getActivePlan();
     if (!plan || !els.printSheetContainer) return;
+
+    if (window.PrintPoster && typeof window.PrintPoster.resetDynamicPageStyle === 'function') {
+      window.PrintPoster.resetDynamicPageStyle();
+    }
 
     if (
       els.activityModalBackdrop &&
@@ -7148,6 +9285,50 @@
       toast.style.transition = 'opacity 0.25s ease';
       setTimeout(() => toast.remove(), 250);
     }, 2800);
+  }
+
+  /**
+   * Visar en tydlig toast med klickbar "Ångra"-knapp (t.ex. i 7 sekunder efter dra-och-släpp).
+   */
+  function showUndoToast(message, onUndo, durationMs = 7000) {
+    // Rensa eventuell tidigare aktiv Ångra-toast så att det alltid är tydligt vilken flytt som ångras
+    els.toastContainer
+      .querySelectorAll('.toast-with-action')
+      .forEach((oldToast) => oldToast.remove());
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg toast-with-action';
+
+    const textSpan = document.createElement('span');
+    textSpan.textContent = message;
+
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'toast-undo-btn';
+    undoBtn.textContent = 'Ångra';
+
+    let dismissed = false;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.22s ease';
+      setTimeout(() => toast.remove(), 220);
+    };
+
+    const timer = setTimeout(dismiss, durationMs);
+
+    undoBtn.addEventListener('click', () => {
+      clearTimeout(timer);
+      dismiss();
+      if (typeof onUndo === 'function') {
+        onUndo();
+      }
+    });
+
+    toast.appendChild(textSpan);
+    toast.appendChild(undoBtn);
+    els.toastContainer.appendChild(toast);
   }
 
   function escapeHtml(str) {

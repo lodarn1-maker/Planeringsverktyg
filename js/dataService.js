@@ -96,6 +96,146 @@ function createInitialSchoolCalendars() {
   };
 }
 
+/**
+ * Skapar de 3 förifyllda grundmallarna per skola (Version Bäver – Etapp 2, B3):
+ * 1. "Luciafirande"
+ * 2. "Friluftsdag / Idrottsdag"
+ * 3. "Utvecklingssamtal"
+ */
+function createDefaultTemplatesForSchool(schoolId) {
+  const prefix = String(schoolId || 'school').replace(/[^a-z0-9_-]/gi, '');
+  const nowIso = '2026-08-10T09:00:00.000Z';
+  return [
+    {
+      id: `tpl-${prefix}-lucia`,
+      schoolId,
+      name: 'Luciafirande',
+      title: 'Luciafirande',
+      labelId: 'tradition',
+      isMultiActivity: false,
+      description:
+        'Traditionellt luciafirande med föreställning för skolans elever på morgonen och för vårdnadshavare på eftermiddagen/kvällen.',
+      responsible: 'Musik- & Åk 6-arbetslaget',
+      recommendedPlanningOffsetWeeks: 5,
+      lessonsLearned: '',
+      checklist: [
+        {
+          id: `tpl-chk-${prefix}-lucia-1`,
+          text: 'Välj sånger, stämmor och texter samt boka in övningstider',
+          assignee: 'Musiklärare',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-lucia-2`,
+          text: 'Inventera luciakronor, batteriljus och linnen i förrådet',
+          assignee: 'Mentor / Arbetslag',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-lucia-3`,
+          text: 'Boka lokal, ljudanläggning och stolar hos vaktmästeriet',
+          assignee: 'Skoladministrationen',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-lucia-4`,
+          text: 'Skicka ut inbjudan med tider till vårdnadshavare',
+          assignee: 'Mentorer',
+          completed: false
+        }
+      ],
+      subActivities: [],
+      attachments: [],
+      createdAt: nowIso
+    },
+    {
+      id: `tpl-${prefix}-friluftsdag`,
+      schoolId,
+      name: 'Friluftsdag / Idrottsdag',
+      title: 'Friluftsdag / Idrottsdag',
+      labelId: 'idrott_halsa',
+      isMultiActivity: false,
+      description:
+        'Gemensam frilufts- eller idrottsdag för skolans elever med stationsrotation, rörelseglädje och medhavd/levererad matsäck.',
+      responsible: 'Idrottslärarna & Fritids',
+      recommendedPlanningOffsetWeeks: 4,
+      lessonsLearned: '',
+      checklist: [
+        {
+          id: `tpl-chk-${prefix}-fri-1`,
+          text: 'Boka idrottsplats, anläggning eller utflyktsmål',
+          assignee: 'Idrottslärare',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-fri-2`,
+          text: 'Beställ utflyktslunch, frukt och specialkost från skolköket',
+          assignee: 'Kök & Fritids',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-fri-3`,
+          text: 'Fördela stationsansvar och skicka schema till alla arbetslag',
+          assignee: 'Idrottslärare',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-fri-4`,
+          text: 'Skicka ut informationsbrev om kläder och tider till vårdnadshavare',
+          assignee: 'Mentorer',
+          completed: false
+        }
+      ],
+      subActivities: [],
+      attachments: [],
+      createdAt: nowIso
+    },
+    {
+      id: `tpl-${prefix}-utvecklingssamtal`,
+      schoolId,
+      name: 'Utvecklingssamtal',
+      title: 'Utvecklingssamtal',
+      labelId: 'mote_utveckling',
+      isMultiActivity: false,
+      description:
+        'Terminens utvecklingssamtal med elever och vårdnadshavare kring kunskapsutveckling, trivsel och mål framåt.',
+      responsible: 'Samtliga mentorer',
+      recommendedPlanningOffsetWeeks: 3,
+      lessonsLearned: '',
+      checklist: [
+        {
+          id: `tpl-chk-${prefix}-utv-1`,
+          text: 'Sammanställ omdömen och underlag från undervisande lärare',
+          assignee: 'Ämneslärare & Mentorer',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-utv-2`,
+          text: 'Öppna bokningsbara samtalstider i lärplattformen och boka tolk vid behov',
+          assignee: 'Mentorer',
+          completed: false
+        },
+        {
+          id: `tpl-chk-${prefix}-utv-3`,
+          text: 'Skicka ut förberedelsefrågor till elever och vårdnadshavare',
+          assignee: 'Mentorer',
+          completed: false
+        }
+      ],
+      subActivities: [],
+      attachments: [],
+      createdAt: nowIso
+    }
+  ];
+}
+
+function createInitialTemplatesForSeedSchools() {
+  return [
+    ...createDefaultTemplatesForSchool('school-karlborg'),
+    ...createDefaultTemplatesForSchool('school-gustav-brasa')
+  ];
+}
+
 function getActivityLabelById(labelId) {
   return (
     ACTIVITY_LABELS.find((l) => l.id === labelId) ||
@@ -939,8 +1079,9 @@ function createSeedActivitiesForSchool(prefix, schoolVariant = 'karlborg') {
  */
 function getInitialSeedDatabase() {
   return {
-    version: 4,
+    version: 5,
     schoolCalendars: createInitialSchoolCalendars(),
+    templates: createInitialTemplatesForSeedSchools(),
     schools: [
       {
         id: 'school-karlborg',
@@ -1215,7 +1356,14 @@ function normalizeActivityObject(activityData, fallbackTerm = 'ht') {
 
   return {
     id: activityData.id || 'act-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-    term: activityData.term || fallbackTerm,
+    term:
+      activityData.term === 'vt'
+        ? 'vt'
+        : activityData.term === 'ht'
+        ? 'ht'
+        : fallbackTerm === 'vt'
+        ? 'vt'
+        : 'ht',
     labelId: inferActivityLabelId(activityData),
     status: normalizeActivityStatus(activityData.status),
     lessonsLearned: String(activityData.lessonsLearned || '').trim(),
@@ -1266,6 +1414,7 @@ class LocalStorageDriver {
         seed.migratedFileLibraryV3 = true;
         seed.migratedLabelsV4 = true;
         seed.migratedBeaverStage1V5 = true;
+        seed.migratedBeaverStage2V6 = true;
         this.writeDatabase(seed);
         return seed;
       }
@@ -1276,6 +1425,7 @@ class LocalStorageDriver {
         seed.migratedFileLibraryV3 = true;
         seed.migratedLabelsV4 = true;
         seed.migratedBeaverStage1V5 = true;
+        seed.migratedBeaverStage2V6 = true;
         this.writeDatabase(seed);
         return seed;
       }
@@ -1403,6 +1553,23 @@ class LocalStorageDriver {
         });
 
         parsed.migratedBeaverStage1V5 = true;
+        didMigrate = true;
+      }
+
+      // Version Bäver – Etapp 2 migrering: 3 förifyllda aktivitetsmallar per skola (B3)
+      if (!parsed.migratedBeaverStage2V6) {
+        if (!Array.isArray(parsed.templates)) {
+          parsed.templates = [];
+        }
+        (parsed.schools || []).forEach((school) => {
+          const existingForSchool = parsed.templates.filter(
+            (t) => t.schoolId === school.id
+          );
+          if (existingForSchool.length === 0) {
+            parsed.templates.push(...createDefaultTemplatesForSchool(school.id));
+          }
+        });
+        parsed.migratedBeaverStage2V6 = true;
         didMigrate = true;
       }
 
@@ -1582,6 +1749,10 @@ class SchoolAdapter {
     };
 
     db.plans.push(initialPlan);
+    if (!Array.isArray(db.templates)) {
+      db.templates = [];
+    }
+    db.templates.push(...createDefaultTemplatesForSchool(newSchool.id));
     this._persist();
 
     return { ok: true, school: { ...newSchool }, initialPlan };
@@ -1743,9 +1914,20 @@ class PlanAdapter {
 
   /**
    * Duplicerar en hel läsårsplanering (inklusive alla rader, aktiviteter, delaktiviteter,
-   * checklistor och referenssäkert klonade filer i IndexedDB) till samma eller ett nytt läsår.
+   * valfria checklistnollställningar, datumflytt och referenssäkert klonade filer i IndexedDB).
+   * Aktivitetsstatus återställs alltid till 'planned', medan 'lessonsLearned' alltid följer med.
    */
-  async duplicatePlan(sourcePlanId, { newName, targetAcademicYear }) {
+  async duplicatePlan(
+    sourcePlanId,
+    {
+      newName,
+      targetAcademicYear,
+      dateMode = 'shift',
+      resetChecklists = true,
+      includeAttachments = true,
+      reviewedActivities = null
+    }
+  ) {
     const db = this._getDb();
     const source = db.plans.find((p) => p.id === sourcePlanId);
     if (!source) {
@@ -1755,6 +1937,7 @@ class PlanAdapter {
     const cleanYear = String(targetAcademicYear || source.academicYear).trim();
     const cleanName =
       String(newName || '').trim() || `${source.name} (Kopia)`;
+    const isSameYear = cleanYear === source.academicYear;
 
     const currentCount = this.countPlansForAcademicYear(source.schoolId, cleanYear);
     if (currentCount >= MAX_PLANS_PER_ACADEMIC_YEAR) {
@@ -1767,6 +1950,15 @@ class PlanAdapter {
     const { htYear } = window.DateUtils.parseAcademicYear(cleanYear, 2026);
     const nowStamp = Date.now();
     const filesAdapter = this._getFilesAdapter();
+
+    const reviewedMap = new Map();
+    if (Array.isArray(reviewedActivities)) {
+      reviewedActivities.forEach((item) => {
+        if (item && item.sourceActivityId) {
+          reviewedMap.set(item.sourceActivityId, item);
+        }
+      });
+    }
 
     const cloneAttachmentSafe = async (att, idx) => {
       if (filesAdapter && filesAdapter.cloneAttachmentReferenceSafe) {
@@ -1782,27 +1974,66 @@ class PlanAdapter {
     const clonedActivities = [];
     const sourceActivities = Array.isArray(source.activities) ? source.activities : [];
 
+    let shiftedDatesCount = 0;
+    let conflictCount = 0;
+
     for (let aIdx = 0; aIdx < sourceActivities.length; aIdx++) {
       const act = sourceActivities[aIdx];
       const clonedAct = normalizeActivityObject(act, act.term || 'ht');
+      const reviewed = reviewedMap.get(act.id) || null;
+
       clonedAct.id = `act-dup-${nowStamp}-${aIdx}-${Math.floor(Math.random() * 1000)}`;
-      // Vid duplicering till ett nytt läsår behålls "Lärdomar till nästa år", men status nollställs till Planerad
-      if (cleanYear !== source.academicYear) {
-        clonedAct.status = 'planned';
+      // Status återställs alltid till 'planned' vid duplicering; 'lessonsLearned' följer alltid med!
+      clonedAct.status = 'planned';
+      clonedAct.lessonsLearned = String(act.lessonsLearned || '').trim();
+
+      if (reviewed) {
+        clonedAct.executionWeek = Number(reviewed.executionWeek) || clonedAct.executionWeek;
+        clonedAct.endWeek = clonedAct.isMultiActivity
+          ? Math.max(clonedAct.executionWeek, Number(reviewed.endWeek) || clonedAct.executionWeek)
+          : clonedAct.executionWeek;
+        clonedAct.planningWeek =
+          reviewed.planningWeek !== undefined ? reviewed.planningWeek : clonedAct.planningWeek;
+        clonedAct.exactDate = clonedAct.isMultiActivity
+          ? ''
+          : String(reviewed.exactDate || '').trim();
+        if (!clonedAct.isMultiActivity && reviewed.dateWasShifted && clonedAct.exactDate) {
+          shiftedDatesCount++;
+        }
+        if (reviewed.conflicts && reviewed.conflicts.length > 0) {
+          conflictCount++;
+        }
+      } else if (!clonedAct.isMultiActivity) {
+        if (dateMode === 'clear') {
+          clonedAct.exactDate = '';
+        } else if (!isSameYear && clonedAct.exactDate && window.DuplicationHelper) {
+          const shifted = window.DuplicationHelper.shiftDateToTargetYear(
+            clonedAct.exactDate,
+            clonedAct.term,
+            cleanYear
+          );
+          clonedAct.exactDate = shifted.date;
+          if (shifted.weekNumber) clonedAct.executionWeek = shifted.weekNumber;
+          if (shifted.wasShifted && shifted.date) shiftedDatesCount++;
+        }
       }
+
       clonedAct.checklist = clonedAct.checklist.map((c, cIdx) => ({
         ...c,
-        id: `chk-dup-${nowStamp}-${aIdx}-${cIdx}`
+        id: `chk-dup-${nowStamp}-${aIdx}-${cIdx}`,
+        completed: resetChecklists ? false : Boolean(c.completed)
       }));
 
       const clonedActAttachments = [];
-      const srcActAttachments = Array.isArray(clonedAct.attachments)
-        ? clonedAct.attachments
-        : [];
-      for (let attIdx = 0; attIdx < srcActAttachments.length; attIdx++) {
-        clonedActAttachments.push(
-          await cloneAttachmentSafe(srcActAttachments[attIdx], aIdx * 100 + attIdx)
-        );
+      if (includeAttachments) {
+        const srcActAttachments = Array.isArray(clonedAct.attachments)
+          ? clonedAct.attachments
+          : [];
+        for (let attIdx = 0; attIdx < srcActAttachments.length; attIdx++) {
+          clonedActAttachments.push(
+            await cloneAttachmentSafe(srcActAttachments[attIdx], aIdx * 100 + attIdx)
+          );
+        }
       }
       clonedAct.attachments = clonedActAttachments;
 
@@ -1810,38 +2041,86 @@ class PlanAdapter {
       const srcSubs = Array.isArray(clonedAct.subActivities)
         ? clonedAct.subActivities
         : [];
+      const reviewedSubMap = new Map();
+      if (reviewed && Array.isArray(reviewed.subItems)) {
+        reviewed.subItems.forEach((rs) => {
+          reviewedSubMap.set(rs.subIndex, rs);
+        });
+      }
+
+      let themeSubHadConflict = false;
       for (let sIdx = 0; sIdx < srcSubs.length; sIdx++) {
         const sub = srcSubs[sIdx];
-        const clonedSubAttachments = [];
-        const srcSubAttachments = Array.isArray(sub.attachments) ? sub.attachments : [];
-        for (let sAttIdx = 0; sAttIdx < srcSubAttachments.length; sAttIdx++) {
-          clonedSubAttachments.push(
-            await cloneAttachmentSafe(
-              srcSubAttachments[sAttIdx],
-              aIdx * 1000 + sIdx * 50 + sAttIdx
-            )
+        const revSub = reviewedSubMap.get(sIdx) || null;
+        let subWeek = Number(sub.week) || clonedAct.executionWeek;
+        let subExactDate = String(sub.exactDate || '').trim();
+
+        if (revSub) {
+          subWeek = Number(revSub.week) || subWeek;
+          subExactDate = String(revSub.exactDate || '').trim();
+          if (revSub.dateWasShifted && subExactDate) shiftedDatesCount++;
+          if (revSub.conflicts && revSub.conflicts.length > 0) themeSubHadConflict = true;
+        } else if (dateMode === 'clear') {
+          subExactDate = '';
+        } else if (!isSameYear && subExactDate && window.DuplicationHelper) {
+          const sShift = window.DuplicationHelper.shiftDateToTargetYear(
+            subExactDate,
+            clonedAct.term,
+            cleanYear
           );
+          subExactDate = sShift.date;
+          if (sShift.weekNumber) subWeek = sShift.weekNumber;
+          if (sShift.wasShifted && sShift.date) shiftedDatesCount++;
+        }
+
+        if (subWeek < clonedAct.executionWeek) subWeek = clonedAct.executionWeek;
+        if (subWeek > clonedAct.endWeek) subWeek = clonedAct.endWeek;
+
+        const clonedSubAttachments = [];
+        if (includeAttachments) {
+          const srcSubAttachments = Array.isArray(sub.attachments) ? sub.attachments : [];
+          for (let sAttIdx = 0; sAttIdx < srcSubAttachments.length; sAttIdx++) {
+            clonedSubAttachments.push(
+              await cloneAttachmentSafe(
+                srcSubAttachments[sAttIdx],
+                aIdx * 1000 + sIdx * 50 + sAttIdx
+              )
+            );
+          }
         }
         clonedSubActivities.push({
           ...sub,
           id: `sub-dup-${nowStamp}-${aIdx}-${sIdx}`,
+          week: subWeek,
+          exactDate: subExactDate,
           checklist: (sub.checklist || []).map((sc, scIdx) => ({
             ...sc,
-            id: `chk-sub-dup-${nowStamp}-${aIdx}-${sIdx}-${scIdx}`
+            id: `chk-sub-dup-${nowStamp}-${aIdx}-${sIdx}-${scIdx}`,
+            completed: resetChecklists ? false : Boolean(sc.completed)
           })),
           attachments: clonedSubAttachments
         });
       }
+      if (
+        clonedAct.isMultiActivity &&
+        themeSubHadConflict &&
+        (!reviewed || !reviewed.conflicts || reviewed.conflicts.length === 0)
+      ) {
+        conflictCount++;
+      }
+
       clonedAct.subActivities = clonedSubActivities;
       clonedActivities.push(clonedAct);
     }
 
     const clonedPlanAttachments = [];
-    const srcPlanAttachments = Array.isArray(source.attachments) ? source.attachments : [];
-    for (let idx = 0; idx < srcPlanAttachments.length; idx++) {
-      clonedPlanAttachments.push(
-        await cloneAttachmentSafe(srcPlanAttachments[idx], idx)
-      );
+    if (includeAttachments) {
+      const srcPlanAttachments = Array.isArray(source.attachments) ? source.attachments : [];
+      for (let idx = 0; idx < srcPlanAttachments.length; idx++) {
+        clonedPlanAttachments.push(
+          await cloneAttachmentSafe(srcPlanAttachments[idx], idx)
+        );
+      }
     }
 
     const duplicatedPlan = {
@@ -1860,7 +2139,15 @@ class PlanAdapter {
 
     db.plans.push(duplicatedPlan);
     this._persist();
-    return { ok: true, plan: this._clonePlan(duplicatedPlan) };
+    return {
+      ok: true,
+      plan: this._clonePlan(duplicatedPlan),
+      summary: {
+        totalActivities: clonedActivities.length,
+        shiftedDatesCount,
+        conflictCount
+      }
+    };
   }
 
   /**
@@ -2002,6 +2289,13 @@ class ActivityAdapter {
   getActivitiesByTerm(planId, term) {
     const plan = this._getDb().plans.find((p) => p.id === planId);
     if (!plan || !Array.isArray(plan.activities)) return [];
+
+    if (term === 'full') {
+      return [
+        ...this.getActivitiesByTerm(planId, 'ht'),
+        ...this.getActivitiesByTerm(planId, 'vt')
+      ];
+    }
 
     return plan.activities
       .filter((a) => a.term === term)
@@ -2223,9 +2517,10 @@ class ActivityAdapter {
 
   /**
    * Kopierar en enskild aktivitet till en annan läsårsplanering på samma skola.
-   * Klonar referenssäkert i IndexedDB så att alla bilagor får egna oberoende attachment-ID:n.
+   * Stöder bekräftad måltermin, vecka/datum, nollställning av checklista och val för bilagor.
+   * Status återställs alltid till 'planned' och 'lessonsLearned' följer med.
    */
-  async copyActivityToPlan(sourcePlanId, activityDataOrId, targetPlanId) {
+  async copyActivityToPlan(sourcePlanId, activityDataOrId, targetPlanId, options = {}) {
     const db = this._getDb();
     const targetPlan = db.plans.find((p) => p.id === targetPlanId);
     if (!targetPlan) {
@@ -2240,10 +2535,37 @@ class ActivityAdapter {
       return { ok: false, error: 'Källaktiviteten kunde inte hittas.' };
     }
 
+    const {
+      targetTerm = null,
+      executionWeek = null,
+      endWeek = null,
+      planningWeek = undefined,
+      exactDate = undefined,
+      resetChecklists = true,
+      includeAttachments = true,
+      subActivitiesOverride = null
+    } = options || {};
+
     const normalizedSource = normalizeActivityObject(
       sourceAct,
-      sourceAct.term || 'ht'
+      targetTerm || sourceAct.term || 'ht'
     );
+
+    const resolvedTerm = targetTerm || normalizedSource.term || targetPlan.selectedTerm || 'ht';
+    const resolvedExecWeek = executionWeek !== null ? Number(executionWeek) : normalizedSource.executionWeek;
+    const resolvedEndWeek = normalizedSource.isMultiActivity
+      ? Math.max(
+          resolvedExecWeek,
+          endWeek !== null ? Number(endWeek) : normalizedSource.endWeek || resolvedExecWeek
+        )
+      : resolvedExecWeek;
+    const resolvedPlanWeek =
+      planningWeek !== undefined ? planningWeek : normalizedSource.planningWeek;
+    const resolvedExactDate = normalizedSource.isMultiActivity
+      ? ''
+      : exactDate !== undefined
+      ? String(exactDate || '').trim()
+      : normalizedSource.exactDate;
 
     const targetRows = sortPlanRowsWithPlanningFirst(targetPlan.rows);
     const hasMatchingRow = targetRows.some((r) => r.id === normalizedSource.rowId);
@@ -2263,27 +2585,41 @@ class ActivityAdapter {
     };
 
     const clonedDirectAttachments = [];
-    for (let i = 0; i < (normalizedSource.attachments || []).length; i++) {
-      clonedDirectAttachments.push(
-        await cloneAttachmentSafe(normalizedSource.attachments[i], i)
-      );
-    }
-
-    const clonedSubActivities = [];
-    for (let sIdx = 0; sIdx < (normalizedSource.subActivities || []).length; sIdx++) {
-      const sub = normalizedSource.subActivities[sIdx];
-      const clonedSubAttachments = [];
-      for (let aIdx = 0; aIdx < (sub.attachments || []).length; aIdx++) {
-        clonedSubAttachments.push(
-          await cloneAttachmentSafe(sub.attachments[aIdx], sIdx * 100 + aIdx)
+    if (includeAttachments) {
+      for (let i = 0; i < (normalizedSource.attachments || []).length; i++) {
+        clonedDirectAttachments.push(
+          await cloneAttachmentSafe(normalizedSource.attachments[i], i)
         );
       }
+    }
+
+    const sourceSubs = Array.isArray(subActivitiesOverride)
+      ? subActivitiesOverride
+      : normalizedSource.subActivities || [];
+
+    const clonedSubActivities = [];
+    for (let sIdx = 0; sIdx < sourceSubs.length; sIdx++) {
+      const sub = sourceSubs[sIdx];
+      const clonedSubAttachments = [];
+      if (includeAttachments) {
+        for (let aIdx = 0; aIdx < (sub.attachments || []).length; aIdx++) {
+          clonedSubAttachments.push(
+            await cloneAttachmentSafe(sub.attachments[aIdx], sIdx * 100 + aIdx)
+          );
+        }
+      }
+      const clampedSubWeek = Math.min(
+        resolvedEndWeek,
+        Math.max(resolvedExecWeek, Number(sub.week) || resolvedExecWeek)
+      );
       clonedSubActivities.push({
         ...sub,
         id: `sub-copy-${nowStamp}-${sIdx}-${Math.floor(Math.random() * 1000)}`,
+        week: clampedSubWeek,
         checklist: (sub.checklist || []).map((c, cIdx) => ({
           ...c,
-          id: `chk-sub-copy-${nowStamp}-${sIdx}-${cIdx}-${Math.floor(Math.random() * 1000)}`
+          id: `chk-sub-copy-${nowStamp}-${sIdx}-${cIdx}-${Math.floor(Math.random() * 1000)}`,
+          completed: resetChecklists ? false : Boolean(c.completed)
         })),
         attachments: clonedSubAttachments
       });
@@ -2293,15 +2629,23 @@ class ActivityAdapter {
       {
         ...normalizedSource,
         id: `act-copy-${nowStamp}-${Math.floor(Math.random() * 10000)}`,
+        term: resolvedTerm,
+        status: 'planned',
+        lessonsLearned: normalizedSource.lessonsLearned || '',
         rowId: resolvedRowId,
+        executionWeek: resolvedExecWeek,
+        endWeek: resolvedEndWeek,
+        planningWeek: resolvedPlanWeek,
+        exactDate: resolvedExactDate,
         checklist: (normalizedSource.checklist || []).map((c, cIdx) => ({
           ...c,
-          id: `chk-copy-${nowStamp}-${cIdx}-${Math.floor(Math.random() * 1000)}`
+          id: `chk-copy-${nowStamp}-${cIdx}-${Math.floor(Math.random() * 1000)}`,
+          completed: resetChecklists ? false : Boolean(c.completed)
         })),
         attachments: clonedDirectAttachments,
         subActivities: clonedSubActivities
       },
-      normalizedSource.term || targetPlan.selectedTerm || 'ht'
+      resolvedTerm
     );
 
     if (!Array.isArray(targetPlan.activities)) {
@@ -2902,6 +3246,10 @@ class SchoolCalendarAdapter {
     };
   }
 
+  getCalendarForSchoolYear(schoolId, academicYear = '2026/2027') {
+    return this.getCalendar(schoolId, academicYear);
+  }
+
   saveCalendar(schoolId, academicYear, calendarData) {
     if (!schoolId || !academicYear) {
       return { ok: false, error: 'Skola eller läsår saknas.' };
@@ -2936,6 +3284,274 @@ class SchoolCalendarAdapter {
 }
 
 // ============================================================================
+// 6C. AKTIVITETSMALLS-ADAPTER (TemplateAdapter – B3, per skola + IndexedDB)
+// ============================================================================
+
+class TemplateAdapter {
+  constructor(getDbFn, persistFn, getFilesAdapterFn) {
+    this._getDb = getDbFn;
+    this._persist = persistFn;
+    this._getFilesAdapter = getFilesAdapterFn || (() => null);
+  }
+
+  _ensureStore() {
+    const db = this._getDb();
+    if (!Array.isArray(db.templates)) {
+      db.templates = [];
+    }
+    return db.templates;
+  }
+
+  getTemplatesForSchool(schoolId) {
+    if (!schoolId) return [];
+    const list = this._ensureStore().filter((t) => t.schoolId === schoolId);
+    return list
+      .map((t) => JSON.parse(JSON.stringify(t)))
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'sv'));
+  }
+
+  getTemplateById(templateId) {
+    if (!templateId) return null;
+    const found = this._ensureStore().find((t) => t.id === templateId);
+    return found ? JSON.parse(JSON.stringify(found)) : null;
+  }
+
+  /**
+   * Sparar en aktivitet eller ett tema som återanvändbar mall på skolan.
+   * Checklistpunkter sparas alltid som oavbockade; valfritt kan filer klonas referenssäkert.
+   */
+  async createTemplateFromActivity(
+    schoolId,
+    { name, activityData, includeAttachments = false }
+  ) {
+    const cleanName = String(name || '').trim();
+    if (!schoolId || !cleanName || !activityData) {
+      return { ok: false, error: 'Ange ett namn för mallen.' };
+    }
+
+    const nowStamp = Date.now();
+    const filesAdapter = this._getFilesAdapter();
+    const cloneAttSafe = async (att, idx) => {
+      if (filesAdapter && filesAdapter.cloneAttachmentReferenceSafe) {
+        return filesAdapter.cloneAttachmentReferenceSafe(att, idx);
+      }
+      return {
+        ...normalizeAttachmentObject(att, idx),
+        id: `att-tpl-${nowStamp}-${idx}-${Math.floor(Math.random() * 100000)}`
+      };
+    };
+
+    const execWeek = Number(activityData.executionWeek) || 36;
+    const planWeek = activityData.planningWeek ? Number(activityData.planningWeek) : null;
+    const offsetWeeks =
+      planWeek && execWeek > planWeek
+        ? Math.min(12, Math.max(1, execWeek - planWeek))
+        : 4;
+
+    const clonedDirectAttachments = [];
+    if (includeAttachments && !activityData.isMultiActivity) {
+      const srcAtts = Array.isArray(activityData.attachments)
+        ? activityData.attachments
+        : [];
+      for (let i = 0; i < srcAtts.length; i++) {
+        clonedDirectAttachments.push(await cloneAttSafe(srcAtts[i], i));
+      }
+    }
+
+    const clonedSubs = [];
+    if (activityData.isMultiActivity && Array.isArray(activityData.subActivities)) {
+      for (let sIdx = 0; sIdx < activityData.subActivities.length; sIdx++) {
+        const sub = activityData.subActivities[sIdx];
+        const subWeek = Number(sub.week) || execWeek;
+        const weekOffset = Math.max(0, subWeek - execWeek);
+        const subAtts = [];
+        if (includeAttachments && Array.isArray(sub.attachments)) {
+          for (let aIdx = 0; aIdx < sub.attachments.length; aIdx++) {
+            subAtts.push(await cloneAttSafe(sub.attachments[aIdx], sIdx * 100 + aIdx));
+          }
+        }
+        clonedSubs.push({
+          id: `tpl-sub-${nowStamp}-${sIdx}`,
+          title: String(sub.title || '').trim() || `Delaktivitet ${sIdx + 1}`,
+          weekOffset,
+          responsible: String(sub.responsible || '').trim(),
+          description: String(sub.description || '').trim(),
+          checklist: (sub.checklist || [])
+            .filter((c) => String(c.text || '').trim().length > 0)
+            .map((c, cIdx) => ({
+              id: `tpl-sub-chk-${nowStamp}-${sIdx}-${cIdx}`,
+              text: String(c.text || '').trim(),
+              assignee: String(c.assignee || '').trim(),
+              completed: false
+            })),
+          attachments: subAtts
+        });
+      }
+    }
+
+    const newTemplate = {
+      id: `tpl-${nowStamp}-${Math.floor(Math.random() * 10000)}`,
+      schoolId,
+      name: cleanName,
+      title: String(activityData.title || cleanName).trim(),
+      labelId: inferActivityLabelId(activityData),
+      isMultiActivity: Boolean(activityData.isMultiActivity),
+      description: String(activityData.description || '').trim(),
+      responsible: String(activityData.responsible || '').trim(),
+      recommendedPlanningOffsetWeeks: offsetWeeks,
+      lessonsLearned: String(activityData.lessonsLearned || '').trim(),
+      checklist: activityData.isMultiActivity
+        ? []
+        : (activityData.checklist || [])
+            .filter((c) => String(c.text || '').trim().length > 0)
+            .map((c, cIdx) => ({
+              id: `tpl-chk-${nowStamp}-${cIdx}`,
+              text: String(c.text || '').trim(),
+              assignee: String(c.assignee || '').trim(),
+              completed: false
+            })),
+      subActivities: clonedSubs,
+      attachments: clonedDirectAttachments,
+      createdAt: new Date().toISOString()
+    };
+
+    const store = this._ensureStore();
+    store.push(newTemplate);
+    this._persist();
+    return { ok: true, template: JSON.parse(JSON.stringify(newTemplate)) };
+  }
+
+  /**
+   * Skapar ett formulärutkast utifrån vald mall (klonar ev. mallfiler referenssäkert i IndexedDB
+   * och räknar ut föreslagen planeringsvecka och delaktivitetsveckor utifrån vald startvecka).
+   */
+  async materializeTemplateToDraft(templateId, { baseExecutionWeek, termWeeks = [] }) {
+    const tpl = this.getTemplateById(templateId);
+    if (!tpl) return null;
+
+    const nowStamp = Date.now();
+    const filesAdapter = this._getFilesAdapter();
+    const cloneAttSafe = async (att, idx) => {
+      if (filesAdapter && filesAdapter.cloneAttachmentReferenceSafe) {
+        return filesAdapter.cloneAttachmentReferenceSafe(att, idx);
+      }
+      return {
+        ...normalizeAttachmentObject(att, idx),
+        id: `att-from-tpl-${nowStamp}-${idx}-${Math.floor(Math.random() * 100000)}`
+      };
+    };
+
+    const firstTermWeek = termWeeks.length > 0 ? termWeeks[0].weekNumber : 1;
+    const lastTermWeek =
+      termWeeks.length > 0 ? termWeeks[termWeeks.length - 1].weekNumber : 52;
+    const startW = Math.min(
+      lastTermWeek,
+      Math.max(firstTermWeek, Number(baseExecutionWeek) || firstTermWeek)
+    );
+
+    const offset = Number(tpl.recommendedPlanningOffsetWeeks) || 0;
+    let suggestedPlanWeek = null;
+    if (offset > 0) {
+      const targetPlanW = startW - offset;
+      const foundWeek = termWeeks.find((w) => w.weekNumber === targetPlanW);
+      if (foundWeek) {
+        suggestedPlanWeek = foundWeek.weekNumber;
+      } else if (termWeeks.length > 0 && targetPlanW < firstTermWeek) {
+        suggestedPlanWeek = firstTermWeek;
+      }
+    }
+
+    const directAtts = [];
+    for (let i = 0; i < (tpl.attachments || []).length; i++) {
+      directAtts.push(await cloneAttSafe(tpl.attachments[i], i));
+    }
+
+    let maxSubWeek = startW;
+    const draftSubs = [];
+    if (tpl.isMultiActivity && Array.isArray(tpl.subActivities)) {
+      for (let sIdx = 0; sIdx < tpl.subActivities.length; sIdx++) {
+        const sub = tpl.subActivities[sIdx];
+        const rawSubW = startW + (Number(sub.weekOffset) || 0);
+        const clampedSubW = Math.min(lastTermWeek, Math.max(startW, rawSubW));
+        if (clampedSubW > maxSubWeek) maxSubWeek = clampedSubW;
+
+        const subAtts = [];
+        for (let aIdx = 0; aIdx < (sub.attachments || []).length; aIdx++) {
+          subAtts.push(await cloneAttSafe(sub.attachments[aIdx], sIdx * 100 + aIdx));
+        }
+
+        draftSubs.push({
+          id: `sub-tpl-${nowStamp}-${sIdx}`,
+          title: sub.title || `Delaktivitet ${sIdx + 1}`,
+          week: clampedSubW,
+          exactDate: '',
+          responsible: sub.responsible || tpl.responsible || '',
+          description: sub.description || '',
+          checklist: (sub.checklist || []).map((c, cIdx) => ({
+            id: `chk-sub-tpl-${nowStamp}-${sIdx}-${cIdx}`,
+            text: c.text || '',
+            assignee: c.assignee || '',
+            completed: false
+          })),
+          attachments: subAtts
+        });
+      }
+    }
+
+    return {
+      title: tpl.title || tpl.name,
+      labelId: tpl.labelId || 'tradition',
+      status: 'planned',
+      isMultiActivity: Boolean(tpl.isMultiActivity),
+      executionWeek: startW,
+      endWeek: tpl.isMultiActivity ? maxSubWeek : startW,
+      planningWeek: suggestedPlanWeek,
+      responsible: tpl.responsible || '',
+      description: tpl.description || '',
+      lessonsLearned: tpl.lessonsLearned || '',
+      checklist: (tpl.checklist || []).map((c, cIdx) => ({
+        id: `chk-tpl-${nowStamp}-${cIdx}`,
+        text: c.text || '',
+        assignee: c.assignee || '',
+        completed: false
+      })),
+      attachments: directAtts,
+      subActivities: draftSubs
+    };
+  }
+
+  /**
+   * Tar bort en aktivitetsmall och städar upp ev. mallkopplade filer ur IndexedDB
+   * (utan att påverka befintliga aktiviteter som tidigare skapats utifrån mallen).
+   */
+  deleteTemplate(templateId) {
+    if (!templateId) return false;
+    const db = this._getDb();
+    if (!Array.isArray(db.templates)) return false;
+
+    const target = db.templates.find((t) => t.id === templateId);
+    if (!target) return false;
+
+    const filesAdapter = this._getFilesAdapter();
+    if (filesAdapter && filesAdapter.cleanupAttachmentsFromIdb) {
+      const toCleanup = [...(target.attachments || [])];
+      if (Array.isArray(target.subActivities)) {
+        target.subActivities.forEach((sub) => {
+          if (Array.isArray(sub.attachments)) toCleanup.push(...sub.attachments);
+        });
+      }
+      if (toCleanup.length > 0) {
+        filesAdapter.cleanupAttachmentsFromIdb(toCleanup);
+      }
+    }
+
+    db.templates = db.templates.filter((t) => t.id !== templateId);
+    this._persist();
+    return true;
+  }
+}
+
+// ============================================================================
 // 7. HUVUDFASAD (PlanningDataService)
 // ============================================================================
 
@@ -2953,6 +3569,7 @@ class PlanningDataService {
     this.plans = new PlanAdapter(getDb, persist, () => this.files);
     this.activities = new ActivityAdapter(getDb, persist, () => this.files);
     this.calendar = new SchoolCalendarAdapter(getDb, persist);
+    this.templates = new TemplateAdapter(getDb, persist, () => this.files);
 
     this.MAX_PLANS_PER_ACADEMIC_YEAR = MAX_PLANS_PER_ACADEMIC_YEAR;
     this.ADMIN_SECURITY_CONFIG = ADMIN_SECURITY_CONFIG;
@@ -2968,6 +3585,7 @@ class PlanningDataService {
     this.db.migratedFileLibraryV3 = true;
     this.db.migratedLabelsV4 = true;
     this.db.migratedBeaverStage1V5 = true;
+    this.db.migratedBeaverStage2V6 = true;
     this.driver.writeDatabase(this.db);
     return this.db;
   }

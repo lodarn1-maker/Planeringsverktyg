@@ -3075,6 +3075,41 @@ tr.row-type-execution td.sticky-col {
   animation: fadeIn 0.2s ease;
 }
 
+.toast-msg.toast-with-action {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.62rem 0.75rem 0.62rem 1.2rem;
+  max-width: min(92vw, 620px);
+}
+
+.toast-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.34rem 0.82rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #ff751f;
+  background: #ff751f;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.toast-undo-btn:hover,
+.toast-undo-btn:focus-visible {
+  background: #ea580c;
+  border-color: #ea580c;
+  transform: translateY(-1px);
+  outline: none;
+}
+
 /* Responsiv anpassning för mindre datorskärmar */
 @media (max-width: 1024px) {
   .list-table-header {
@@ -6419,6 +6454,1528 @@ tr.row-type-execution td.sticky-col {
   }
 }
 
+/* ============================================================================
+   VERSION BÄVER – ETAPP 2: B1 (SMART DUPLICERING & KOPIERING) & B3 (MALLAR)
+   ============================================================================ */
+
+/* Modal 6: Duplicera läsårsplanering (Steg A, B & C) */
+.modal-duplicate-plan {
+  width: min(94vw, 600px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.2s ease;
+}
+
+.modal-duplicate-plan.is-review-step {
+  width: min(96vw, 900px);
+}
+
+.dup-modal-body,
+.dup-review-body,
+.dup-summary-body {
+  overflow-y: auto;
+  padding: 1.05rem 1.5rem 1.35rem;
+}
+
+.dup-options-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 0.85rem;
+}
+
+.dup-options-heading {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-black);
+  margin-bottom: 0.55rem;
+}
+
+.dup-radio-group,
+.dup-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.dup-option-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.dup-option-row input[type='radio'],
+.dup-option-row input[type='checkbox'] {
+  margin-top: 0.18rem;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue-600);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.dup-option-row strong {
+  display: block;
+  font-weight: 700;
+  color: var(--text-black);
+}
+
+.dup-option-row small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 0.1rem;
+}
+
+.dup-option-compact strong {
+  display: inline;
+}
+
+.dup-auto-info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: #f0f4ff;
+  border: 1px solid var(--blue-100);
+  color: var(--blue-900);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin-bottom: 0.75rem;
+}
+
+.dup-auto-info-note svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: var(--blue-600);
+}
+
+/* Steg B: Granskningsvy för datum, veckor & krockar */
+.dup-step-review {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.dup-review-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  margin-bottom: 0.65rem;
+}
+
+.dup-review-stats-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.dup-stat-pill {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.2rem 0.62rem;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid var(--border-medium);
+  color: var(--text-primary);
+}
+
+.dup-stat-pill.is-blue {
+  background: var(--blue-50);
+  border-color: var(--blue-200);
+  color: var(--blue-800);
+}
+
+.dup-stat-pill.is-conflict {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+
+.dup-stat-pill.is-ok {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.dup-review-helper-text {
+  margin: 0 0 0.75rem 0;
+  font-family: var(--font-body);
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.dup-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.dup-review-term-header {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--blue-800);
+  padding: 0.35rem 0.15rem 0.15rem;
+  border-bottom: 1.5px solid var(--blue-100);
+  margin-top: 0.35rem;
+}
+
+.dup-review-term-header:first-child {
+  margin-top: 0;
+}
+
+.dup-review-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--label-border, var(--blue-600));
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dup-review-row.has-conflict {
+  border-color: #fdba74;
+  border-left-color: #ff751f;
+  background: #fffaf5;
+}
+
+.dup-review-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.45fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.dup-review-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dup-review-title-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.dup-review-title {
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-black);
+  line-height: 1.25;
+}
+
+.dup-review-orig-meta {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.dup-review-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.dup-week-select {
+  min-width: 112px;
+  max-width: 165px;
+  padding: 0.38rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.dup-date-control-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.dup-date-input {
+  width: 146px;
+  padding: 0.36rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.dup-clear-date-btn {
+  padding: 0.32rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.dup-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.dup-conflict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.58rem;
+  border-radius: var(--radius-pill);
+  background: #fff7ed;
+  border: 1px solid #fb923c;
+  color: #c2410c;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.dup-fallback-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: #fefce8;
+  border: 1px solid #fde047;
+  color: #854d0e;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dup-review-subs {
+  margin-top: 0.2rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.dup-review-sub-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: rgba(248, 250, 252, 0.9);
+  border: 1px solid var(--border-light);
+}
+
+.dup-review-sub-row.has-conflict {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.dup-review-sub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dup-review-sub-title {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dup-sticky-footer {
+  padding: 0.85rem 1.5rem 1.15rem;
+  margin-top: 0;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-surface);
+}
+
+/* Steg C: Sammanfattning */
+.dup-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.35rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #f8faff 0%, #ffffff 100%);
+  border: 1.5px solid var(--blue-100);
+}
+
+.dup-summary-check-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  border: 2px solid #10b981;
+  color: #059669;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.8rem;
+}
+
+.dup-result-title {
+  margin: 0 0 0.45rem 0;
+  font-family: var(--font-heading);
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--text-black);
+}
+
+.dup-result-summary-text {
+  margin: 0 0 0.65rem 0;
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--blue-800);
+  background: var(--blue-50);
+  border: 1px solid var(--blue-100);
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+}
+
+.dup-result-subnote {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  max-width: 440px;
+  line-height: 1.5;
+}
+
+/* Modal 10: Kopiera aktivitet med datumbekräftelse (B1b) */
+.modal-copy-activity {
+  width: min(94vw, 640px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.copy-activity-modal-body {
+  overflow-y: auto;
+}
+
+.copy-placement-box {
+  margin-top: 0.85rem;
+  margin-bottom: 0.65rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-medium);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.copy-placement-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.copy-placement-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-black);
+}
+
+.copy-year-shift-pill {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.16rem 0.56rem;
+  border-radius: var(--radius-pill);
+  background: var(--blue-50);
+  color: var(--blue-800);
+  border: 1px solid var(--blue-200);
+}
+
+.copy-theme-subs-note {
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.copy-options-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.copy-status-hint {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+/* B3: Aktivitetsmallar (Val vid skapande + Spara som mall + Hantera mallar) */
+.create-template-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 0.95rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, #f4f6ff 0%, #fffaf5 100%);
+  border: 1px solid var(--blue-100);
+}
+
+.create-template-bar-main {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 240px;
+  flex-wrap: wrap;
+}
+
+.create-template-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--blue-900);
+  white-space: nowrap;
+}
+
+.create-template-label svg {
+  color: var(--blue-600);
+  flex-shrink: 0;
+}
+
+.create-template-select {
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+  background-color: #ffffff;
+  font-weight: 600;
+}
+
+.save-template-attach-wrap {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  margin-bottom: 0.75rem;
+}
+
+.modal-manage-templates {
+  width: min(94vw, 620px);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.manage-templates-body {
+  overflow-y: auto;
+  padding: 1rem 1.5rem;
+}
+
+.manage-templates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.manage-template-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--label-border, var(--blue-600));
+}
+
+.manage-template-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.manage-template-name-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.manage-template-name {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-black);
+}
+
+.manage-template-meta {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .dup-review-row-main {
+    grid-template-columns: 1fr;
+  }
+
+  .dup-review-controls {
+    justify-content: flex-start;
+  }
+}
+
+/* ============================================================================
+   VERSION BÄVER – ETAPP 3: C3 (HELÅRSVY & A3-AFFISCH) + C2 (SAMLAD SKOLVY)
+   ============================================================================ */
+
+/* C3a: Visuell avdelare mellan Hösttermin och Vårtermin (Jullov / Nyår) i helårsvyn */
+.timeline-table th.term-divider-col,
+.timeline-table td.term-divider-col {
+  width: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
+  padding-left: 0.3rem !important;
+  padding-right: 0.3rem !important;
+  text-align: center !important;
+  border-left: 2.5px solid #94a3b8 !important;
+  border-right: 2.5px solid #94a3b8 !important;
+}
+
+.timeline-table thead tr.row-months th.term-divider-month {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.03em;
+}
+
+.timeline-table thead tr.row-weeks th.term-divider-week {
+  background: #eef2f7 !important;
+  color: #334155 !important;
+  font-size: 0.75rem !important;
+  font-weight: 800;
+}
+
+.timeline-table thead tr.row-dates th.term-divider-date {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+}
+
+.timeline-table tbody td.term-divider-cell {
+  background: repeating-linear-gradient(
+    -45deg,
+    #eef2f7,
+    #eef2f7 8px,
+    #e2e8f0 8px,
+    #e2e8f0 16px
+  ) !important;
+}
+
+/* C3a: Terminsdelrubriker i Kronologisk listvy när "Hela läsåret" är valt */
+.list-term-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  margin-top: 0.45rem;
+  margin-bottom: 0.2rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--blue-50) 0%, #f8fafc 100%);
+  border: 1.5px solid var(--blue-100);
+  border-left: 4px solid var(--blue-600);
+}
+
+.list-term-section-header:first-child {
+  margin-top: 0;
+}
+
+.list-term-section-header.is-vt {
+  background: linear-gradient(90deg, #fffaf5 0%, #f8fafc 100%);
+  border-color: var(--orange-200);
+  border-left-color: var(--orange-500);
+}
+
+.list-term-section-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text-black);
+}
+
+.list-term-section-count {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.18rem 0.62rem;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+/* C3b: Popover-meny för val av utskriftsformat (A4 vs A3 Liggande) */
+.print-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.print-menu-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(92vw, 355px);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 0.45rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.print-menu-popover[hidden] {
+  display: none !important;
+}
+
+.print-menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.print-menu-item:hover,
+.print-menu-item:focus-visible {
+  background: var(--bg-subtle);
+  border-color: var(--blue-200);
+  outline: none;
+}
+
+.print-menu-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  margin-top: 0.08rem;
+}
+
+.print-menu-badge.badge-a4 {
+  background: var(--blue-50);
+  color: var(--blue-700);
+  border: 1px solid var(--blue-200);
+}
+
+.print-menu-badge.badge-a3 {
+  background: var(--orange-50);
+  color: var(--orange-800);
+  border: 1px solid var(--orange-200);
+}
+
+.print-menu-badge.badge-preview {
+  background: var(--slate-100);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+}
+
+.print-menu-item-subtle {
+  border-top: 1px solid var(--border-light);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.modal-a3-preview {
+  width: min(96vw, 1340px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.a3-preview-stage-wrap {
+  overflow: auto;
+  background: #e2e8f0;
+  padding: 1rem 1.25rem;
+  flex: 1;
+}
+
+.a3-preview-paper {
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+  padding: 1rem 1.15rem;
+  min-width: 1080px;
+}
+
+.print-menu-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.print-menu-item-text strong {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-black);
+  line-height: 1.25;
+}
+
+.print-menu-item-text small {
+  font-family: var(--font-body);
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+/* C3b: A3 Liggande Väggaffisch för personalrummet */
+.a3-poster-doc {
+  font-family: var(--font-body);
+  color: #0f172a;
+  background: #ffffff;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.a3-poster-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 2px solid #1b17ff;
+}
+
+.a3-poster-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.15rem;
+}
+
+.a3-poster-school {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1b17ff;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.a3-poster-year-pill,
+.a3-poster-count-pill {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+}
+
+.a3-poster-year-pill {
+  background: #eef0ff;
+  color: #1b17ff;
+  border: 1px solid #c7d2fe;
+}
+
+.a3-poster-count-pill {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.a3-poster-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.a3-poster-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.28rem;
+}
+
+.a3-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.a3-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--label-bg, #f1f5f9);
+  border: 1px solid var(--label-border, #64748b);
+  color: #0f172a;
+}
+
+.a3-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--label-border, #64748b);
+  flex-shrink: 0;
+}
+
+.a3-poster-meta-line {
+  font-size: 0.7rem;
+  color: #475569;
+}
+
+.a3-poster-bands {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.a3-term-band {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.a3-term-band-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.26rem 0.6rem;
+  background: #1b17ff;
+  color: #ffffff;
+  font-family: var(--font-heading);
+}
+
+.a3-term-band:last-child .a3-term-band-header {
+  background: #0f172a;
+}
+
+.a3-term-band-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.a3-term-band-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.a3-poster-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.a3-poster-table th,
+.a3-poster-table td {
+  border: 1px solid #cbd5e1;
+  padding: 2px 3px;
+  vertical-align: top;
+  overflow: hidden;
+  word-wrap: break-word;
+}
+
+.a3-corner-th,
+.a3-row-label {
+  background: #f8fafc;
+  font-family: var(--font-heading);
+  font-size: 6.8pt;
+  font-weight: 800;
+  color: #0f172a;
+  text-align: left;
+  padding: 3px 4px !important;
+}
+
+.a3-tr-plan .a3-row-label {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.a3-month-th {
+  background: #eef2ff;
+  color: #1e1b4b;
+  font-family: var(--font-heading);
+  font-size: 7pt;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  padding: 2px !important;
+}
+
+.a3-month-th.is-alt {
+  background: #e0e7ff;
+}
+
+.a3-week-th {
+  background: #ffffff;
+  text-align: center;
+  padding: 2px 1px !important;
+}
+
+.a3-week-th.is-break-week,
+.a3-cell.is-break-week {
+  background: #e9edf4 !important;
+}
+
+.a3-week-th.is-month-boundary,
+.a3-cell.is-month-boundary {
+  border-right: 1.8px solid #94a3b8 !important;
+}
+
+.a3-week-num {
+  font-family: var(--font-heading);
+  font-size: 7.2pt;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.a3-week-date {
+  font-size: 5.8pt;
+  color: #64748b;
+  line-height: 1.1;
+}
+
+.a3-week-break-tag {
+  margin-top: 1px;
+  font-family: var(--font-heading);
+  font-size: 5.5pt;
+  font-weight: 800;
+  color: #334155;
+  background: #cbd5e1;
+  border-radius: 3px;
+  padding: 0 2px;
+  line-height: 1.25;
+}
+
+.a3-week-study-tag {
+  margin-top: 1px;
+  font-size: 5.3pt;
+  font-weight: 700;
+  color: #9a3412;
+  background: #ffedd5;
+  border-radius: 3px;
+  padding: 0 2px;
+  line-height: 1.2;
+}
+
+.a3-cell {
+  min-height: 22px;
+}
+
+.a3-tr-exec .a3-cell {
+  height: 62px;
+}
+
+.a3-plan-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 2px;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: var(--label-bg, #fff7ed);
+  border: 0.5px solid rgba(15, 23, 42, 0.12);
+  border-left: 2.5px solid var(--label-border, #ff751f);
+  font-size: 5.8pt;
+  line-height: 1.15;
+  color: #0f172a;
+}
+
+.a3-plan-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--label-border, #ff751f);
+  flex-shrink: 0;
+}
+
+.a3-plan-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.a3-act-card {
+  margin-bottom: 2px;
+  padding: 2px 3px;
+  border-radius: 3px;
+  background: var(--label-bg, #eef2ff);
+  border: 1px solid var(--label-border, #1b17ff);
+  border-left-width: 3px;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.a3-act-title {
+  font-family: var(--font-heading);
+  font-size: 6.5pt;
+  font-weight: 800;
+  color: #0f172a;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.a3-act-sub {
+  font-size: 5.7pt;
+  color: #334155;
+  margin-top: 1px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* C2: Samlad skolvy med planeringslager & belastningsindikator */
+.so-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.so-top-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.so-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.so-heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-black);
+}
+
+.so-subtitle-inline {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.so-top-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.so-layers-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.05rem;
+  margin-bottom: 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.so-layers-label {
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin-right: 0.25rem;
+}
+
+.so-layers-empty {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.so-layer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-medium);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.14s ease;
+}
+
+.so-layer-pill:hover {
+  border-color: var(--plan-accent, var(--blue-600));
+}
+
+.so-layer-pill.is-active {
+  background: #ffffff;
+  border-color: var(--plan-accent, var(--blue-600));
+  color: var(--text-black);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.so-layer-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--plan-accent, var(--blue-600));
+  cursor: pointer;
+  margin: 0;
+}
+
+.so-layer-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--plan-accent, var(--blue-600));
+  flex-shrink: 0;
+}
+
+.so-layer-count {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.08rem 0.42rem;
+  border-radius: var(--radius-pill);
+  background: var(--slate-100);
+  color: var(--text-secondary);
+}
+
+.so-toggle-all-btn {
+  margin-left: auto;
+}
+
+.so-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 1.05rem;
+  margin-bottom: 0.85rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, #f8faff 0%, #fffaf5 100%);
+  border: 1px solid var(--border-light);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.so-summary-sep {
+  margin: 0 0.3rem;
+  color: var(--text-muted);
+}
+
+.so-summary-ok {
+  color: #047857;
+  font-weight: 600;
+}
+
+.so-summary-warn {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.so-workload-jump-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.so-workload-jump-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.so-workload-jump-chip.is-double-booked {
+  border-color: #fb923c;
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.so-workload-jump-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-xs);
+}
+
+.so-legend-warn-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  margin-right: 0.35rem;
+  vertical-align: -1px;
+}
+
+.so-workload-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.so-workload-badge.is-high-load {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+
+.so-workload-badge.is-double-booked {
+  background: #ffedd5;
+  color: #c2410c;
+  border: 1px solid #fb923c;
+}
+
+.timeline-table thead tr.row-weeks th.is-workload-warning-col {
+  background: #fffbeb;
+}
+
+.timeline-table tbody td.is-workload-warning-cell {
+  background: rgba(254, 243, 199, 0.22);
+}
+
+@keyframes soWeekPulse {
+  0% {
+    box-shadow: inset 0 0 0 3px #ff751f;
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+
+.timeline-table thead th.so-week-flash {
+  animation: soWeekPulse 1.5s ease-out;
+}
+
+/* Aktivitetskortets planeringstag i Samlad skolvy */
+.so-card-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.1rem;
+}
+
+.so-card-plan-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  background: #ffffff;
+  border: 1px solid var(--border-medium);
+  border-left: 3px solid var(--plan-accent, var(--blue-600));
+  border-radius: 4px;
+  padding: 0.08rem 0.4rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.so-card-plan-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--plan-accent, var(--blue-600));
+  flex-shrink: 0;
+}
+
+.so-mini-plan-tag {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1.25;
+  padding: 0.05rem 0.34rem;
+  margin-right: 0.25rem;
+  margin-bottom: 0.12rem;
+  border-radius: 3px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-left: 3px solid var(--plan-accent, var(--blue-600));
+  color: var(--text-primary);
+}
+
+.so-card-theme-sub {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  margin-top: 0.1rem;
+}
+
+/* ============================================================================
+   VERSION BÄVER – ETAPP 4: C4 (DRA OCH SLÄPP I TIDSLINJEN)
+   ============================================================================ */
+
+/* Diskret draghandtag (⋮⋮) – syns ENBART i Redigeringsläge */
+.drag-handle-grip {
+  display: none;
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  color: var(--text-muted);
+  opacity: 0.72;
+  user-select: none;
+  flex-shrink: 0;
+  padding-right: 0.12rem;
+}
+
+body.mode-edit .is-draggable-item .drag-handle-grip {
+  display: inline-flex;
+  align-items: center;
+}
+
+body.mode-edit .is-draggable-item {
+  cursor: grab;
+}
+
+body.mode-edit .is-draggable-item:active {
+  cursor: grabbing;
+}
+
+body.mode-edit .is-draggable-item:hover .drag-handle-grip {
+  color: var(--blue-600);
+  opacity: 1;
+}
+
+/* Tydlig lätt genomskinlig drag-stil på kortet som dras */
+.is-draggable-item.is-dragging {
+  opacity: 0.42 !important;
+  transform: scale(0.98);
+  box-shadow: 0 4px 14px rgba(27, 23, 255, 0.18);
+  cursor: grabbing !important;
+}
+
+/* Tydliga streckade dropzon-ramar för giltiga målceller */
+.timeline-table tbody td.timeline-cell.is-drop-target {
+  background: rgba(27, 23, 255, 0.08) !important;
+  outline: 2.5px dashed var(--blue-600);
+  outline-offset: -3px;
+}
+
+.timeline-table tbody td.timeline-cell.is-drop-target-planning {
+  background: rgba(255, 117, 31, 0.11) !important;
+  outline: 2.5px dashed var(--orange-500);
+  outline-offset: -3px;
+}
+
 @media print {
   @page {
     size: A4;
@@ -6459,5 +8016,20 @@ tr.row-type-execution td.sticky-col {
   .print-plan-activity-item.is-theme-print-item {
     break-inside: auto !important;
     page-break-inside: auto !important;
+  }
+
+  body.is-printing-a3 #print-sheet-container {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.is-printing-a3 .a3-poster-doc {
+    width: 100% !important;
+    max-width: none !important;
+    page-break-after: avoid !important;
+  }
+
+  body.is-printing-a3 .a3-tr-exec .a3-cell {
+    height: 54px;
   }
 }

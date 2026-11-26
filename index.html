@@ -299,6 +299,16 @@
                 </svg>
                 <span>Vårtermin</span>
               </button>
+              <button type="button" id="btn-term-full" class="segment-btn" data-term="full">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <line x1="12" y1="10" x2="12" y2="22"></line>
+                </svg>
+                <span>Hela läsåret</span>
+              </button>
             </div>
 
             <div id="term-summary-pill" class="term-summary-pill">
@@ -349,6 +359,20 @@
         </div>
 
         <div class="dashboard-actions-group">
+          <button
+            type="button"
+            id="btn-open-school-overview"
+            class="btn btn-secondary-blue btn-sm"
+            title="Visa samlad skolvy över skolans planeringar med lager och veckovis belastningsindikator"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <span>Samlad skolvy</span>
+          </button>
+
           <button
             type="button"
             id="btn-open-school-calendar"
@@ -475,19 +499,50 @@
         </div>
 
         <div class="plan-workspace-actions-right">
-          <button
-            type="button"
-            id="btn-print-plan"
-            class="btn btn-secondary-outline btn-sm btn-print-action"
-            title="Skriv ut aktuell termins planering på A4 eller spara som PDF"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 6 2 18 2 18 9"></polyline>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-              <rect x="6" y="14" width="12" height="8"></rect>
-            </svg>
-            <span>Skriv ut / Spara PDF</span>
-          </button>
+          <div id="plan-print-menu-wrap" class="print-menu-wrap">
+            <button
+              type="button"
+              id="btn-print-plan"
+              class="btn btn-secondary-outline btn-sm btn-print-action"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              title="Välj utskriftsformat: A4 (arbetslag & lista) eller A3 liggande affisch för personalrummet"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Skriv ut / Spara PDF</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="plan-print-menu" class="print-menu-popover" role="menu" aria-label="Välj utskriftsformat" hidden>
+              <button type="button" id="btn-print-plan-a4" class="print-menu-item" role="menuitem">
+                <span class="print-menu-badge badge-a4">A4</span>
+                <span class="print-menu-item-text">
+                  <strong>A4 – Arbetslag &amp; lista</strong>
+                  <small>Skriv ut aktuell termin eller helår med utfällda teman och detaljer</small>
+                </span>
+              </button>
+              <button type="button" id="btn-print-plan-a3" class="print-menu-item" role="menuitem">
+                <span class="print-menu-badge badge-a3">A3</span>
+                <span class="print-menu-item-text">
+                  <strong>A3 Liggande – Affisch för personalrummet</strong>
+                  <small>Hela läsåret (HT överst, VT underst) med lov &amp; färgetiketter på 1 väggsida</small>
+                </span>
+              </button>
+              <button type="button" id="btn-preview-plan-a3" class="print-menu-item print-menu-item-subtle" role="menuitem">
+                <span class="print-menu-badge badge-preview">👁</span>
+                <span class="print-menu-item-text">
+                  <strong>Förhandsgranska A3-affisch på skärmen</strong>
+                  <small>Se hur personalrummets helårsaffisch ser ut innan utskrift</small>
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -658,6 +713,112 @@
           </svg>
           <span class="fab-label">Lägg till</span>
         </button>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VY D: SAMLAD SKOLVY (Planeringslager & belastningsindikator – C2)   -->
+    <!-- =================================================================== -->
+    <main id="view-school-overview" class="app-main" hidden>
+      <div class="so-top-bar">
+        <div class="so-top-left">
+          <button
+            type="button"
+            id="btn-close-school-overview"
+            class="btn btn-secondary-outline btn-sm btn-back-plans"
+            title="Gå tillbaka till skolans läsårsplaneringar"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Alla planeringar</span>
+          </button>
+
+          <div class="so-title-group">
+            <h2 class="so-heading">Samlad skolvy</h2>
+            <span class="so-subtitle-inline">Överblick över flera planeringar &amp; veckobelastning</span>
+          </div>
+        </div>
+
+        <div class="so-top-controls">
+          <div class="year-selector-wrap">
+            <label for="select-so-academic-year" class="year-selector-label">Läsår:</label>
+            <select id="select-so-academic-year" class="year-select" aria-label="Välj läsår för samlad skolvy">
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027" selected>2026/2027</option>
+              <option value="2027/2028">2027/2028</option>
+              <option value="2028/2029">2028/2029</option>
+            </select>
+          </div>
+
+          <div class="segmented-control" role="group" aria-label="Välj period i samlad skolvy">
+            <button type="button" id="btn-so-term-ht" class="segment-btn active" data-so-term="ht">
+              <span>Hösttermin</span>
+            </button>
+            <button type="button" id="btn-so-term-vt" class="segment-btn" data-so-term="vt">
+              <span>Vårtermin</span>
+            </button>
+            <button type="button" id="btn-so-term-full" class="segment-btn" data-so-term="full">
+              <span>Hela läsåret</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planeringslager (På/Av-piller för varje planering i valt läsår) -->
+      <div id="so-layers-bar" class="so-layers-bar" role="group" aria-label="Planeringslager"></div>
+
+      <!-- Sammanfattningsrad + klickbara hoppknappar för veckor med hög belastning / dubbelbokning -->
+      <div id="so-summary-bar" class="so-summary-bar" role="status" aria-live="polite"></div>
+
+      <!-- Snabbnavigering i den samlade tidslinjen -->
+      <div class="overview-toolbar so-overview-toolbar">
+        <div class="legend-group">
+          <span class="legend-item">
+            <span class="so-legend-warn-dot" aria-hidden="true"></span>
+            <strong>Belastningsindikator:</strong> Markerar veckor med 3+ aktiviteter eller dubbelbokad ansvarig
+          </span>
+        </div>
+
+        <div class="scroll-nav-group">
+          <button
+            type="button"
+            id="btn-so-scroll-current-week"
+            class="btn-current-week-jump"
+            title="Hoppa till innevarande vecka"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Denna vecka</span>
+          </button>
+          <span class="scroll-nav-label">Hoppa till månad:</span>
+          <div id="so-month-jump-pills" class="month-jump-pills"></div>
+          <div class="scroll-arrows">
+            <button type="button" id="btn-so-scroll-left" class="scroll-arrow-btn" title="Scrolla vänster" aria-label="Scrolla samlad skolvy åt vänster">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" id="btn-so-scroll-right" class="scroll-arrow-btn" title="Scrolla höger" aria-label="Scrolla samlad skolvy åt höger">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sammanslagen horisontell tidslinje -->
+      <div class="timeline-card">
+        <div id="so-timeline-scroll-container" class="timeline-scroll-container">
+          <table id="so-timeline-table" class="timeline-table so-timeline-table">
+            <thead id="so-timeline-thead"></thead>
+            <tbody id="so-timeline-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </main>
 
@@ -1077,6 +1238,27 @@
             </div>
           </div>
 
+          <!-- B3: Val av aktivitetsmall (visas enbart när en ny aktivitet skapas) -->
+          <div id="create-template-bar" class="create-template-bar" hidden>
+            <div class="create-template-bar-main">
+              <label for="select-activity-template" class="create-template-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span>Utgå från mall (valfritt):</span>
+              </label>
+              <select id="select-activity-template" class="form-select create-template-select" aria-label="Utgå från aktivitetsmall">
+                <option value="">Tom aktivitet (standard)</option>
+              </select>
+            </div>
+            <button type="button" id="btn-open-manage-templates" class="btn btn-ghost-subtle btn-sm">
+              Hantera mallar
+            </button>
+          </div>
+
           <div class="activity-edit-columns">
             <!-- VÄNSTER KOLUMN (ca 58 %): Grunduppgifter & Delaktiviteter -->
             <div class="activity-edit-col-left">
@@ -1123,6 +1305,15 @@
                     class="form-input"
                     placeholder="Namn eller arbetslag, t.ex. SO-gruppen"
                   />
+                </div>
+
+                <!-- Terminsväljare (visas vid skapande av ny aktivitet när "Hela läsåret" är aktivt) -->
+                <div id="group-act-term" class="form-group form-col-full" hidden>
+                  <label for="select-act-term" class="form-label">Termin *</label>
+                  <select id="select-act-term" class="form-select">
+                    <option value="ht">Hösttermin (HT)</option>
+                    <option value="vt">Vårtermin (VT)</option>
+                  </select>
                 </div>
 
                 <!-- Startvecka / Genomförandevecka -->
@@ -1416,6 +1607,14 @@
               </svg>
               <span>Kopiera till annan planering...</span>
             </button>
+            <button type="button" id="btn-open-save-template" class="btn btn-secondary-outline btn-sm" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              <span>Spara som mall</span>
+            </button>
           </div>
           <div class="modal-footer-right">
             <button type="button" id="btn-cancel-activity" class="btn btn-ghost">Avbryt</button>
@@ -1657,17 +1856,23 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 6: DUPLICERA LÄSÅRSPLANERING                        -->
+  <!-- MODAL 6: SMART DUPLICERING AV LÄSÅRSPLANERING (B1a)       -->
   <!-- ========================================================= -->
   <div id="duplicate-plan-modal-backdrop" class="modal-backdrop" hidden>
     <div
-      class="modal-card modal-small"
+      id="duplicate-plan-modal"
+      class="modal-card modal-duplicate-plan"
       role="dialog"
       aria-modal="true"
       aria-labelledby="duplicate-plan-modal-title"
     >
       <div class="modal-header">
-        <h2 id="duplicate-plan-modal-title" class="form-modal-heading" style="margin: 0;">Duplicera läsårsplanering</h2>
+        <div>
+          <h2 id="duplicate-plan-modal-title" class="form-modal-heading" style="margin: 0;">Duplicera läsårsplanering</h2>
+          <p id="dup-modal-subtitle" class="modal-subtitle-sm">
+            Kopiera hela planeringen med rader, aktiviteter, checklistor och bilagor.
+          </p>
+        </div>
         <button type="button" id="btn-close-duplicate-modal" class="modal-close-btn" aria-label="Stäng">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1676,39 +1881,150 @@
         </button>
       </div>
 
-      <form id="duplicate-plan-form" class="modal-body">
-        <p class="modal-helper-text">
-          Alla rader, aktiviteter, delaktiviteter och checklistor kopieras till den nya planeringen.
-        </p>
+      <!-- STEG A: Grundval (Namn, mål-läsår, datumhantering, checklistor & bilagor) -->
+      <div id="dup-step-options">
+        <form id="duplicate-plan-form" class="modal-body dup-modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="input-dup-plan-name" class="form-label">Namn på den nya planeringen *</label>
+              <input
+                type="text"
+                id="input-dup-plan-name"
+                class="form-input"
+                required
+              />
+            </div>
 
-        <div class="form-group">
-          <label for="input-dup-plan-name" class="form-label">Namn på den nya kopian *</label>
-          <input
-            type="text"
-            id="input-dup-plan-name"
-            class="form-input"
-            required
-          />
+            <div class="form-group">
+              <label for="select-dup-academic-year" class="form-label">Välj mål-läsår *</label>
+              <select id="select-dup-academic-year" class="form-select" required>
+                <option value="2025/2026">2025/2026</option>
+                <option value="2026/2027">2026/2027</option>
+                <option value="2027/2028">2027/2028</option>
+                <option value="2028/2029">2028/2029</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="dup-options-box">
+            <span class="dup-options-heading">Hantering av exakta datum</span>
+            <div class="dup-radio-group">
+              <label class="dup-option-row" for="radio-dup-date-shift">
+                <input
+                  type="radio"
+                  id="radio-dup-date-shift"
+                  name="dup-date-mode"
+                  value="shift"
+                  checked
+                />
+                <span>
+                  <strong>Flytta exakta datum automatiskt till samma vecka &amp; veckodag (rekommenderas)</strong>
+                  <small>T.ex. onsdag v. 38 i HT 2026 blir onsdag v. 38 i HT 2027, med krockkontroll mot målårets lov &amp; röda dagar.</small>
+                </span>
+              </label>
+
+              <label class="dup-option-row" for="radio-dup-date-clear">
+                <input
+                  type="radio"
+                  id="radio-dup-date-clear"
+                  name="dup-date-mode"
+                  value="clear"
+                />
+                <span>
+                  <strong>Töm exakta datum (behåll bara veckonummer)</strong>
+                  <small>Aktiviteterna ligger kvar i samma veckor så att ni kan välja nya exakta datum i lugn och ro.</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="dup-options-box">
+            <span class="dup-options-heading">Checklistor &amp; bifogade filer</span>
+            <div class="dup-checkbox-group">
+              <label class="dup-option-row" for="chk-dup-reset-checklists">
+                <input type="checkbox" id="chk-dup-reset-checklists" checked />
+                <span>
+                  <strong>Nollställ checklistor (alla punkter blir oavbockade)</strong>
+                  <small>Alla checklistpunkter och ansvariga följer med men är redo att bockas av inför det nya året.</small>
+                </span>
+              </label>
+
+              <label class="dup-option-row" for="chk-dup-include-attachments">
+                <input type="checkbox" id="chk-dup-include-attachments" checked />
+                <span>
+                  <strong>Ta med bifogade filer</strong>
+                  <small>Filer kopieras säkert så att ändringar eller borttagning i nya planeringen aldrig påverkar originalet.</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="dup-auto-info-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>
+              Aktiviteters status återställs alltid till <strong>Planerad</strong>, medan <strong>Lärdomar till nästa år</strong> alltid följer med automatiskt.
+            </span>
+          </div>
+
+          <p id="dup-plan-error" class="form-error-msg" hidden></p>
+
+          <div class="modal-footer">
+            <button type="button" id="btn-cancel-duplicate" class="btn btn-ghost">Avbryt</button>
+            <button type="submit" id="btn-dup-next-or-submit" class="btn btn-primary-blue">
+              Granska datum &amp; veckor →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEG B: Granska & bekräfta datum/veckor + lov-/röd-dagskrockar (vid nytt läsår) -->
+      <div id="dup-step-review" class="dup-step-review" hidden>
+        <div class="modal-body dup-review-body">
+          <div id="dup-review-summary-bar" class="dup-review-summary-bar"></div>
+          <p class="dup-review-helper-text">
+            Kontrollera föreslagna veckor och datum för det nya läsåret. Orange markeringar visar krockar mot skolans lov, studiedagar eller svenska röda dagar – du kan justera direkt i listan innan planeringen skapas.
+          </p>
+          <div id="dup-review-list" class="dup-review-list"></div>
+          <p id="dup-review-error" class="form-error-msg" hidden></p>
         </div>
 
-        <div class="form-group">
-          <label for="select-dup-academic-year" class="form-label">Välj läsår för kopian *</label>
-          <select id="select-dup-academic-year" class="form-select" required>
-            <option value="2025/2026">2025/2026</option>
-            <option value="2026/2027">2026/2027</option>
-            <option value="2027/2028">2027/2028</option>
-            <option value="2028/2029">2028/2029</option>
-          </select>
-          <span class="form-hint">Du kan duplicera till samma läsår eller till ett kommande läsår.</span>
+        <div class="modal-footer modal-footer-between dup-sticky-footer">
+          <button type="button" id="btn-dup-back-to-options" class="btn btn-ghost">
+            ← Tillbaka
+          </button>
+          <button type="button" id="btn-dup-confirm-create" class="btn btn-primary-orange">
+            Bekräfta &amp; skapa planering
+          </button>
         </div>
+      </div>
 
-        <p id="dup-plan-error" class="form-error-msg" hidden></p>
-
-        <div class="modal-footer">
-          <button type="button" id="btn-cancel-duplicate" class="btn btn-ghost">Avbryt</button>
-          <button type="submit" class="btn btn-primary-blue">Duplicera planering</button>
+      <!-- STEG C: Tydlig sammanfattning efter skapande -->
+      <div id="dup-step-summary" class="dup-step-summary" hidden>
+        <div class="modal-body dup-summary-body">
+          <div class="dup-summary-card">
+            <div class="dup-summary-check-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h3 id="dup-result-title" class="dup-result-title">Ny läsårsplanering skapad!</h3>
+            <p id="dup-result-summary-text" class="dup-result-summary-text"></p>
+            <p class="dup-result-subnote">
+              Alla aktiviteter har satts till status <strong>Planerad</strong> och eventuella <strong>Lärdomar till nästa år</strong> har följt med.
+            </p>
+          </div>
+          <div class="modal-footer" style="margin-top: 1rem;">
+            <button type="button" id="btn-dup-close-summary" class="btn btn-ghost">Stäng</button>
+            <button type="button" id="btn-dup-open-new-plan" class="btn btn-primary-blue">
+              Öppna nya planeringen
+            </button>
+          </div>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -1918,11 +2234,11 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 10: KOPIERA AKTIVITET TILL ANNAN PLANERING          -->
+  <!-- MODAL 10: KOPIERA AKTIVITET TILL ANNAN PLANERING (B1b)    -->
   <!-- ========================================================= -->
   <div id="copy-activity-modal-backdrop" class="modal-backdrop modal-backdrop-elevated" hidden>
     <div
-      class="modal-card modal-small"
+      class="modal-card modal-copy-activity"
       role="dialog"
       aria-modal="true"
       aria-labelledby="copy-activity-modal-title"
@@ -1937,9 +2253,9 @@
         </button>
       </div>
 
-      <form id="copy-activity-form" class="modal-body">
-        <p class="modal-helper-text">
-          Kopierar <strong id="copy-activity-name-display">aktiviteten</strong> inklusive etikett, veckor, beskrivning, checklista, delaktiviteter och bifogade filer. Originalet ändras inte.
+      <form id="copy-activity-form" class="modal-body copy-activity-modal-body">
+        <p class="modal-helper-text" style="margin-bottom: 0.75rem;">
+          Kopierar <strong id="copy-activity-name-display">aktiviteten</strong> med etikett, beskrivning, delaktiviteter och <strong>Lärdomar till nästa år</strong>. Originalet ändras inte.
         </p>
 
         <div class="form-group">
@@ -1948,11 +2264,76 @@
           <span class="form-hint">Om originalet ligger på en egen rad som saknas i målplaneringen placeras kopian på "Att genomföra".</span>
         </div>
 
+        <!-- Bekräfta när aktiviteten ska förläggas -->
+        <div id="copy-placement-section" class="copy-placement-box" hidden>
+          <div class="copy-placement-header">
+            <h3 class="copy-placement-title">Bekräfta när aktiviteten ska förläggas</h3>
+            <span id="copy-year-shift-pill" class="copy-year-shift-pill" hidden></span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="select-copy-target-term" class="form-label">Måltermin *</label>
+              <select id="select-copy-target-term" class="form-select">
+                <option value="ht">Hösttermin (HT)</option>
+                <option value="vt">Vårtermin (VT)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-copy-exec-week" id="label-copy-exec-week" class="form-label">
+                Genomförandevecka *
+              </label>
+              <select id="select-copy-exec-week" class="form-select select-blue"></select>
+            </div>
+
+            <div id="group-copy-end-week" class="form-group" hidden>
+              <label for="select-copy-end-week" class="form-label">Slutvecka (tema) *</label>
+              <select id="select-copy-end-week" class="form-select select-blue"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-copy-plan-week" class="form-label">Planeringsvecka</label>
+              <select id="select-copy-plan-week" class="form-select select-orange"></select>
+            </div>
+
+            <div id="group-copy-exact-date" class="form-group form-col-full">
+              <label for="input-copy-exact-date" class="form-label">Exakt datum (valfritt)</label>
+              <div class="exact-date-input-row">
+                <input type="date" id="input-copy-exact-date" class="form-input" />
+                <button type="button" id="btn-clear-copy-date" class="btn-clear-date">
+                  Rensa
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="copy-theme-subs-note" class="copy-theme-subs-note" hidden></div>
+          <div id="copy-calendar-warning" class="calendar-conflict-warning" role="status" hidden></div>
+
+          <div class="copy-options-checks">
+            <label class="dup-option-row dup-option-compact" for="chk-copy-reset-checklist">
+              <input type="checkbox" id="chk-copy-reset-checklist" checked />
+              <span><strong>Nollställ checklista</strong> (alla punkter blir oavbockade)</span>
+            </label>
+            <label class="dup-option-row dup-option-compact" for="chk-copy-include-attachments">
+              <input type="checkbox" id="chk-copy-include-attachments" checked />
+              <span><strong>Ta med bifogade filer</strong></span>
+            </label>
+          </div>
+
+          <p class="copy-status-hint">
+            Kopian får automatiskt status <strong>Planerad</strong> och behåller <strong>Lärdomar till nästa år</strong>.
+          </p>
+        </div>
+
         <p id="copy-activity-error" class="form-error-msg" hidden></p>
 
         <div class="modal-footer">
           <button type="button" id="btn-cancel-copy-activity" class="btn btn-ghost">Avbryt</button>
-          <button type="submit" id="btn-confirm-copy-activity" class="btn btn-primary-orange">Kopiera aktivitet</button>
+          <button type="submit" id="btn-confirm-copy-activity" class="btn btn-primary-orange">
+            Bekräfta &amp; kopiera aktivitet
+          </button>
         </div>
       </form>
     </div>
@@ -2114,6 +2495,140 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 12: SPARA AKTIVITET SOM MALL (B3)                   -->
+  <!-- ========================================================= -->
+  <div id="save-template-modal-backdrop" class="modal-backdrop modal-backdrop-elevated" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="save-template-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="save-template-modal-title" class="form-modal-heading" style="margin: 0;">Spara som mall</h2>
+        <button type="button" id="btn-close-save-template" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="save-template-form" class="modal-body">
+        <p class="modal-helper-text">
+          Spara upplägg, färgetikett, ansvarig, beskrivning, checklista och lärdomar som återanvändbar mall på skolan. Checklistpunkter sparas alltid oavbockade.
+        </p>
+
+        <div class="form-group">
+          <label for="input-template-name" class="form-label">Mallens namn *</label>
+          <input
+            type="text"
+            id="input-template-name"
+            class="form-input"
+            placeholder="T.ex. Luciafirande, Friluftsdag, Utvecklingssamtal..."
+            required
+          />
+        </div>
+
+        <div id="save-template-attach-wrap" class="save-template-attach-wrap" hidden>
+          <label class="dup-option-row dup-option-compact" for="chk-template-include-attachments">
+            <input type="checkbox" id="chk-template-include-attachments" checked />
+            <span>
+              <strong>Ta med bifogade filer i mallen</strong>
+              <span id="save-template-attach-count" class="form-hint" style="display: inline; margin-left: 0.25rem;"></span>
+            </span>
+          </label>
+        </div>
+
+        <p id="save-template-error" class="form-error-msg" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-save-template" class="btn btn-ghost">Avbryt</button>
+          <button type="submit" id="btn-confirm-save-template" class="btn btn-primary-blue">Spara mall</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 13: HANTERA SKOLANS AKTIVITETSMALLAR (B3)           -->
+  <!-- ========================================================= -->
+  <div id="manage-templates-modal-backdrop" class="modal-backdrop modal-backdrop-elevated" hidden>
+    <div
+      class="modal-card modal-manage-templates"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="manage-templates-modal-title"
+    >
+      <div class="modal-header">
+        <div>
+          <h2 id="manage-templates-modal-title" class="form-modal-heading" style="margin: 0;">Hantera aktivitetsmallar</h2>
+          <p class="modal-subtitle-sm">
+            Skolans sparade mallar som kan väljas när nya aktiviteter skapas. Borttagning av en mall påverkar inte befintliga aktiviteter.
+          </p>
+        </div>
+        <button type="button" id="btn-close-manage-templates" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body manage-templates-body">
+        <div id="manage-templates-list" class="manage-templates-list"></div>
+      </div>
+
+      <div class="modal-footer" style="padding: 0.85rem 1.5rem 1.15rem; margin-top: 0;">
+        <button type="button" id="btn-footer-close-manage-templates" class="btn btn-primary-blue">Stäng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 14: FÖRHANDSGRANSKNING AV A3-AFFISCH (C3b)          -->
+  <!-- ========================================================= -->
+  <div id="a3-preview-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-a3-preview"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="a3-preview-modal-title"
+    >
+      <div class="modal-header">
+        <div>
+          <h2 id="a3-preview-modal-title" class="form-modal-heading" style="margin: 0;">
+            Förhandsgranskning – A3 Liggande affisch för personalrummet
+          </h2>
+          <p class="modal-subtitle-sm">
+            Formaterad för liggande A3 (420 × 297 mm) med Hösttermin överst och Vårtermin underst.
+          </p>
+        </div>
+        <button type="button" id="btn-close-a3-preview" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body a3-preview-stage-wrap">
+        <div id="a3-preview-stage" class="a3-preview-paper"></div>
+      </div>
+
+      <div class="modal-footer modal-footer-between" style="padding: 0.85rem 1.5rem 1.1rem; margin-top: 0;">
+        <span class="form-hint" style="margin: 0;">Tips: Välj pappersstorlek <strong>A3</strong> och <strong>Liggande</strong> (samt bakgrundsgrafik på) i utskriftsdialogen.</span>
+        <div class="modal-footer-right">
+          <button type="button" id="btn-cancel-a3-preview" class="btn btn-ghost">Stäng</button>
+          <button type="button" id="btn-print-from-a3-preview" class="btn btn-primary-orange">
+            Skriv ut A3 / Spara PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Dedikerad A4-utskriftsyta (Endast synlig vid utskrift / Spara PDF via @media print) -->
   <div id="print-sheet-container" class="print-sheet-container" hidden aria-hidden="true"></div>
 
@@ -2123,8 +2638,12 @@
   <!-- JavaScript-moduler -->
   <script src="js/dateUtils.js"></script>
   <script src="js/schoolCalendar.js"></script>
+  <script src="js/duplicationHelper.js"></script>
   <script src="js/dataService.js"></script>
   <script src="js/nowAndSoon.js"></script>
+  <script src="js/printPoster.js"></script>
+  <script src="js/schoolOverview.js"></script>
+  <script src="js/dragAndDrop.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
