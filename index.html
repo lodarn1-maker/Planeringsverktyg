@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skolåret.se – Årshjul & Terminsöversikt för skolor</title>
+  <!-- Google Fonts: League Spartan (Rubriker, logotyp, flikar, knappar, veckonummer) + Inter (Brödtext, formulär, checklistor, metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=League+Spartan:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="mode-read">
+  <!-- ===================================================================== -->
+  <!-- SKÄRM 1: STARTSIDA ("Skolåret.se")                                    -->
+  <!-- ===================================================================== -->
+  <div id="screen-landing" class="landing-screen">
+    <!-- Mjukt böljande motion graphic-bakgrund i ljusa toner av #1B17FF & #FF751F -->
+    <div class="landing-motion-bg" aria-hidden="true">
+      <div class="motion-orb orb-blue-1"></div>
+      <div class="motion-orb orb-orange-1"></div>
+      <div class="motion-orb orb-blue-2"></div>
+      <div class="motion-orb orb-orange-2"></div>
+      <svg class="motion-waves" viewBox="0 0 1440 500" preserveAspectRatio="none">
+        <path
+          class="wave-path wave-blue"
+          d="M0,192 C320,280 560,110 920,192 C1180,250 1320,160 1440,192 L1440,500 L0,500 Z"
+        ></path>
+        <path
+          class="wave-path wave-orange"
+          d="M0,290 C380,200 680,360 1040,260 C1250,200 1370,270 1440,290 L1440,500 L0,500 Z"
+        ></path>
+      </svg>
+    </div>
+
+    <div class="landing-content-wrapper">
+      <div class="landing-brand-header">
+        <div class="landing-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="5" width="38" height="36" rx="10" fill="#FFFFFF" stroke="#1B17FF" stroke-width="2.8" />
+            <path d="M3 15H41" stroke="#1B17FF" stroke-width="2.8" />
+            <rect x="11" y="1.5" width="3.5" height="7" rx="1.75" fill="#1B17FF" />
+            <rect x="29.5" y="1.5" width="3.5" height="7" rx="1.75" fill="#1B17FF" />
+            <circle cx="15" cy="25" r="4" fill="#1B17FF" />
+            <circle cx="29" cy="25" r="4" fill="#FF751F" />
+            <path d="M14 34H30" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h1 class="landing-main-title">Skolåret.se</h1>
+        <p class="landing-subtitle">
+          Tydlig läsårsplanering, årshjul och terminsöversikt för skolans personal
+        </p>
+      </div>
+
+      <!-- Inloggningskort -->
+      <div class="landing-login-card">
+        <form id="landing-login-form" class="landing-form">
+          <div class="form-group">
+            <label for="select-login-school" class="form-label">Välj skola</label>
+            <select id="select-login-school" class="form-select form-select-lg" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="input-login-password" class="form-label">
+              Skolans läslösenord
+            </label>
+            <input
+              type="password"
+              id="input-login-password"
+              class="form-input form-input-lg"
+              placeholder="Ange läslösenord för vald skola..."
+              autocomplete="off"
+              required
+            />
+            <span class="form-hint">
+              Läslösenordet ger dig läsbehörighet till skolans alla läsårsplaneringar.
+            </span>
+          </div>
+
+          <p id="login-error-msg" class="form-error-msg" hidden>
+            Felaktigt läslösenord för den valda skolan. Kontrollera lösenordet i hjälprutan nedan.
+          </p>
+
+          <button type="submit" id="btn-login-submit" class="btn btn-primary-blue btn-lg btn-block">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span>Öppna skola</span>
+          </button>
+        </form>
+
+        <!-- Diskret hjälpruta med testlösenord -->
+        <div class="landing-help-box" aria-label="Testuppgifter för förifyllda skolor">
+          <div class="help-box-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>Testlösenord för att prova direkt (klicka för att fylla i):</span>
+          </div>
+          <div id="landing-test-credentials" class="help-credentials-list"></div>
+        </div>
+
+        <!-- Diskret länk/knapp för att lägga till ny skola -->
+        <div class="landing-card-footer">
+          <button type="button" id="btn-open-new-school-modal" class="btn-link-subtle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Saknas din skola? Lägg till ny skola</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SKÄRM 2 & 3: INLOGGAT LÄGE (Skolans startsida & Planeringsvy)         -->
+  <!-- ===================================================================== -->
+  <div id="screen-authenticated" hidden>
+    <!-- SIDHUVUD (HEADER) -->
+    <header class="app-header">
+      <div class="header-container">
+        <!-- Övre rad: Skolinfo (Klickbar Hem-knapp) + Huvudflikar + Läsårsväljare + Lägesstatus & Logga ut -->
+        <div class="header-top">
+          <div class="school-brand-group">
+            <div class="school-title-block">
+              <div class="school-title-row">
+                <button
+                  type="button"
+                  id="school-home-trigger"
+                  class="school-home-trigger"
+                  title="Tillbaka till skolans planeringar"
+                >
+                  <span class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="2" y="4" width="32" height="30" rx="8" fill="#F2F2FF" stroke="#1B17FF" stroke-width="2.3" />
+                      <path d="M2 12H34" stroke="#1B17FF" stroke-width="2.3" />
+                      <rect x="9" y="1" width="3" height="6" rx="1.5" fill="#1B17FF" />
+                      <rect x="24" y="1" width="3" height="6" rx="1.5" fill="#1B17FF" />
+                      <circle cx="12" cy="20" r="3.2" fill="#1B17FF" />
+                      <circle cx="24" cy="20" r="3.2" fill="#FF751F" />
+                      <path d="M12 27H24" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span id="school-name-display" class="school-name">Karlborg skola</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-edit-school-info"
+                  class="btn-inline-edit edit-only"
+                  title="Redigera skolans namn och beskrivning"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                  <span>Redigera skolinfo</span>
+                </button>
+              </div>
+              <p id="school-desc-display" class="school-description">
+                F–6-skola med fokus på gemenskap, tydliga traditioner och gemensamma temaarbeten under läsåret.
+              </p>
+            </div>
+          </div>
+
+          <!-- Höger: Läsårsväljare (på skolans startsida), Huvudflikar [Planeringar | Filbibliotek], Redigeringsläge & Logga ut -->
+          <div class="header-auth-controls">
+            <div id="school-year-filter-wrap" class="year-selector-wrap" title="Filtrera skolans planeringar per läsår">
+              <label for="select-school-academic-year" class="year-selector-label">Läsår:</label>
+              <select id="select-school-academic-year" class="year-select">
+                <option value="all">Alla läsår</option>
+                <option value="2025/2026">2025/2026</option>
+                <option value="2026/2027" selected>2026/2027</option>
+                <option value="2027/2028">2027/2028</option>
+                <option value="2028/2029">2028/2029</option>
+              </select>
+            </div>
+
+            <!-- Fasta huvudflikar i segmenterad kontroll: [ Planeringar ] [ Filbibliotek (antal) ] -->
+            <div class="segmented-control header-main-nav-tabs" role="navigation" aria-label="Huvudnavigering">
+              <button
+                type="button"
+                id="btn-nav-plans"
+                class="segment-btn active"
+                title="Visa planeringar"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Planeringar</span>
+              </button>
+              <button
+                type="button"
+                id="btn-nav-file-library"
+                class="segment-btn"
+                title="Öppna skolans gemensamma Filbibliotek"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Filbibliotek</span>
+                <span id="header-file-library-count" class="library-tab-count">(4)</span>
+              </button>
+            </div>
+
+            <div id="mode-status-indicator" class="status-indicator status-read" role="status" aria-live="polite">
+              <span class="status-dot"></span>
+              <span id="mode-status-text">Läsläge</span>
+            </div>
+
+            <button
+              type="button"
+              id="btn-mode-toggle"
+              class="mode-switch-btn"
+              aria-pressed="false"
+              title="Lås upp eller stäng Redigeringsläge med skolans PIN-kod"
+            >
+              <span class="mode-switch-icon" id="mode-switch-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </span>
+              <span id="mode-switch-label">Redigeringsläge</span>
+              <span class="switch-track" aria-hidden="true">
+                <span class="switch-thumb"></span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-logout-school"
+              class="btn btn-secondary-outline btn-sm"
+              title="Logga ut och gå tillbaka till Skolåret.se"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Byt skola / Logga ut</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Undre rad (Visas ENDAST när en specifik planering är öppnad): Tillbaka-knapp + Aktiv planering + Terminsväljare + Vy-växlare -->
+        <div id="planner-controls-bar" class="header-controls-bar" hidden>
+          <div class="term-controls-group">
+            <button
+              type="button"
+              id="btn-back-to-all-plans"
+              class="btn btn-secondary-outline btn-sm btn-back-plans"
+              title="Gå tillbaka till översikten över skolans alla läsårsplaneringar"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Alla planeringar</span>
+            </button>
+
+            <div class="active-plan-banner">
+              <span class="active-plan-label">Planering:</span>
+              <strong id="active-plan-name-pill" class="active-plan-name">Gemensamt Årshjul F–6</strong>
+              <span id="active-plan-year-pill" class="academic-year-badge">2026/2027</span>
+            </div>
+
+            <div class="segmented-control" role="group" aria-label="Välj termin">
+              <button type="button" id="btn-term-ht" class="segment-btn active" data-term="ht">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                </svg>
+                <span>Hösttermin</span>
+              </button>
+              <button type="button" id="btn-term-vt" class="segment-btn" data-term="vt">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+                <span>Vårtermin</span>
+              </button>
+            </div>
+
+            <div id="term-summary-pill" class="term-summary-pill">
+              Hösttermin 2026 • Aug–Dec
+            </div>
+          </div>
+
+          <div class="view-controls-group">
+            <div class="segmented-control view-segmented" role="group" aria-label="Välj vy">
+              <button type="button" id="btn-view-overview" class="segment-btn active" data-view="overview">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <path d="M3 9h18"></path>
+                  <path d="M9 21V9"></path>
+                </svg>
+                <span>Översiktsvy (Horisontell)</span>
+              </button>
+              <button type="button" id="btn-view-list" class="segment-btn" data-view="list">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <span>Listvy (Kronologisk)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- VY A: SKOLANS STARTSIDA (Översikt över skolans läsårsplaneringar)   -->
+    <!-- =================================================================== -->
+    <main id="view-school-dashboard" class="app-main">
+      <div class="dashboard-toolbar">
+        <div class="dashboard-title-block">
+          <div class="dashboard-title-row">
+            <h2 class="dashboard-heading">Skolans läsårsplaneringar</h2>
+            <span id="plans-quota-badge" class="plans-quota-badge">2 av 15 planeringar</span>
+          </div>
+          <p class="dashboard-subtitle">
+            Välj en läsårsplanering nedan för att öppna dess horisontella årshjul eller kronologiska listvy.
+          </p>
+        </div>
+
+        <div class="dashboard-actions-group">
+          <button
+            type="button"
+            id="btn-open-school-calendar"
+            class="btn btn-secondary-blue btn-sm"
+            title="Visa eller hantera skolans terminsdatum, lov och studiedagar"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <path d="M8 14h.01"></path>
+              <path d="M12 14h.01"></path>
+              <path d="M16 14h.01"></path>
+              <path d="M8 18h.01"></path>
+              <path d="M12 18h.01"></path>
+            </svg>
+            <span>Läsårstider &amp; lov</span>
+          </button>
+
+          <div class="sort-selector-wrap">
+            <label for="select-plan-sort" class="year-selector-label">Sortera efter:</label>
+            <select id="select-plan-sort" class="year-select" aria-label="Sortera planeringar">
+              <option value="created_desc" selected>Skapandedatum (Nyast först)</option>
+              <option value="created_asc">Skapandedatum (Äldst först)</option>
+              <option value="name_asc">Namn (A–Ö)</option>
+              <option value="name_desc">Namn (Ö–A)</option>
+            </select>
+          </div>
+
+          <button type="button" id="btn-create-plan" class="btn btn-primary-orange edit-only">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Skapa ny läsårsplanering</span>
+          </button>
+
+          <button type="button" id="btn-unlock-for-plans" class="btn btn-secondary-outline read-only-inline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Lås upp Redigeringsläge för att skapa/ändra planeringar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Global aktivitetssökning direkt på skolans startsida (Steg 3) -->
+      <section class="dashboard-search-section" aria-label="Sök aktiviteter i skolans planeringar">
+        <div class="dashboard-search-bar">
+          <div class="dashboard-search-input-wrap">
+            <svg class="dashboard-search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="input-school-activity-search"
+              class="form-input dashboard-search-input"
+              placeholder="Sök aktivitet, tema eller ansvarig i skolans planeringar..."
+              aria-label="Sök aktivitet, tema eller ansvarig i skolans planeringar"
+            />
+            <button
+              type="button"
+              id="btn-clear-school-activity-search"
+              class="btn-clear-date dashboard-search-clear-btn"
+              hidden
+            >
+              Rensa
+            </button>
+          </div>
+        </div>
+
+        <div id="school-activity-search-results" class="school-activity-search-results" hidden>
+          <div class="school-search-results-top">
+            <span id="school-search-results-summary" class="school-search-results-summary">0 träffar</span>
+            <span class="school-search-results-hint">Klicka på en träff för att öppna planeringen och aktiviteten direkt</span>
+          </div>
+          <div id="school-search-results-list" class="school-search-results-list"></div>
+        </div>
+      </section>
+
+      <!-- Kompakt, hopfällbar panel "Nu och snart" över alla skolans planeringar (Etapp 1, A1) -->
+      <section id="now-and-soon-container" class="now-and-soon-section" aria-label="Nu och snart"></section>
+
+      <!-- Kort-grid för skolans läsårsplaneringar -->
+      <div id="plans-grid-container" class="plans-grid"></div>
+
+      <div class="dashboard-footer edit-only">
+        <button type="button" id="btn-reset-seed-dashboard" class="btn btn-ghost-subtle">
+          Återställ förifylld exempeldata för alla skolor
+        </button>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VY B: ÖPPNAD PLANERING (Horisontell Översiktsvy & Kronologisk Listvy)-->
+    <!-- =================================================================== -->
+    <main id="view-plan-workspace" class="app-main" hidden>
+      <!-- Gemensam sök-/ansvarigfilterrad & A4-utskriftsknapp för både Översiktsvy och Listvy (Steg 3) -->
+      <div class="plan-workspace-filter-bar" role="region" aria-label="Sök i planeringen och skriv ut">
+        <div class="plan-search-wrap">
+          <svg class="plan-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="input-plan-search"
+            class="form-input plan-search-input"
+            placeholder="Sök aktivitet eller ansvarig..."
+            aria-label="Sök aktivitet eller ansvarig i planeringen"
+          />
+          <button
+            type="button"
+            id="btn-clear-plan-search"
+            class="btn-clear-date plan-search-clear-btn"
+            hidden
+          >
+            Rensa
+          </button>
+          <span id="plan-search-hit-counter" class="plan-search-hit-counter" hidden>0 träffar</span>
+        </div>
+
+        <div class="plan-workspace-actions-right">
+          <button
+            type="button"
+            id="btn-print-plan"
+            class="btn btn-secondary-outline btn-sm btn-print-action"
+            title="Skriv ut aktuell termins planering på A4 eller spara som PDF"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>Skriv ut / Spara PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VY 1: ÖVERSIKTSVY (HORISONTELL TIDSLINJE) -->
+      <section id="view-overview" class="view-section active" aria-label="Horisontell översiktsvy">
+        <div class="overview-toolbar">
+          <div class="legend-group">
+            <span class="legend-item">
+              <span class="legend-dot dot-orange"></span>
+              <strong>Planera:</strong> Kompakt översikt inför genomförandet
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot dot-blue"></span>
+              <strong>Etikettfärger:</strong> Samma färg följer med mellan <em>Planera</em> och genomförandet
+            </span>
+          </div>
+
+          <div class="scroll-nav-group">
+            <button
+              type="button"
+              id="btn-scroll-current-week"
+              class="btn-current-week-jump"
+              title="Hoppa direkt till innevarande vecka i tidslinjen"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Denna vecka</span>
+            </button>
+            <span class="scroll-nav-label">Hoppa till månad:</span>
+            <div id="month-jump-pills" class="month-jump-pills"></div>
+            <div class="scroll-arrows">
+              <button type="button" id="btn-scroll-left" class="scroll-arrow-btn" title="Scrolla vänster" aria-label="Scrolla tabellen åt vänster">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <button type="button" id="btn-scroll-right" class="scroll-arrow-btn" title="Scrolla höger" aria-label="Scrolla tabellen åt höger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horisontellt scrollbar tabell med låst första kolumn -->
+        <div class="timeline-card">
+          <div id="timeline-scroll-container" class="timeline-scroll-container">
+            <table id="timeline-table" class="timeline-table">
+              <thead id="timeline-thead"></thead>
+              <tbody id="timeline-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VY 2: LISTVY (LODRÄT KRONOLOGISK VY) -->
+      <section id="view-list" class="view-section" aria-label="Kronologisk listvy">
+        <div class="list-view-header">
+          <div class="list-view-title-group">
+            <h2 id="list-view-heading" class="list-view-title">Kronologisk aktivitetslista</h2>
+            <p class="list-view-subtitle">
+              Alla planerade aktiviteter sorterade i kronologisk ordning. Teman med flera delaktiviteter kan expanderas lodrätt direkt i listan.
+            </p>
+          </div>
+
+          <div class="list-view-filters">
+            <div id="list-category-filters" class="filter-pills"></div>
+            <div id="list-label-filters" class="filter-pills label-filter-pills" aria-label="Filtrera på aktivitetsetikett"></div>
+          </div>
+        </div>
+
+        <!-- Kolumnrubriker för listvyn på desktop -->
+        <div class="list-table-header" aria-hidden="true">
+          <div class="list-col-week">Vecka / Period</div>
+          <div class="list-col-dates">Datum / Dag</div>
+          <div class="list-col-title">Aktivitet & Kategori</div>
+          <div class="list-col-resp">Ansvarig</div>
+          <div class="list-col-plan">Planera</div>
+        </div>
+
+        <div id="list-view-container" class="list-view-container"></div>
+      </section>
+
+      <!-- FLYTANDE PLUSKNAPP (FAB) MED 3 VAL - Endast synlig i Redigeringsläge inne i en planering -->
+      <div id="fab-container" class="fab-container edit-only">
+        <input type="file" id="input-fab-plan-file" multiple hidden />
+
+        <!-- Popup-meny direkt ovanför FAB-knappen -->
+        <div id="fab-menu-popup" class="fab-menu-popup" role="menu" aria-label="Lägg till i planeringen" hidden>
+          <div class="fab-menu-header">
+            <span class="fab-menu-title">Vad vill du lägga till?</span>
+            <button
+              type="button"
+              id="btn-close-fab-menu"
+              class="fab-menu-close"
+              title="Stäng meny (Esc)"
+              aria-label="Stäng meny"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="fab-menu-list">
+            <button type="button" id="btn-fab-add-event" class="fab-menu-item" role="menuitem">
+              <span class="fab-menu-item-icon fab-icon-orange" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <line x1="12" y1="14" x2="12" y2="18"></line>
+                  <line x1="10" y1="16" x2="14" y2="16"></line>
+                </svg>
+              </span>
+              <span class="fab-menu-item-text">
+                <strong>Lägg till event</strong>
+                <small>Skapa ny aktivitet eller flerveckorstema</small>
+              </span>
+            </button>
+
+            <button type="button" id="btn-fab-add-row" class="fab-menu-item" role="menuitem">
+              <span class="fab-menu-item-icon fab-icon-blue" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <line x1="3" y1="9" x2="21" y2="9"></line>
+                  <line x1="3" y1="15" x2="21" y2="15"></line>
+                </svg>
+              </span>
+              <span class="fab-menu-item-text">
+                <strong>Lägg till en rad</strong>
+                <small>Ny kategorirad i årshjulet (t.ex. Fritids, Elevhälsa)</small>
+              </span>
+            </button>
+
+            <button type="button" id="btn-fab-upload-plan-file" class="fab-menu-item" role="menuitem">
+              <span class="fab-menu-item-icon fab-icon-slate" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </span>
+              <span class="fab-menu-item-text">
+                <strong>Ladda upp fil till läsårsplaneringen</strong>
+                <small>Sparas i planeringens mapp i Filbiblioteket</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="fab-add-activity"
+          class="fab-btn"
+          aria-expanded="false"
+          aria-haspopup="true"
+          title="Lägg till event, rad eller fil i planeringen"
+        >
+          <svg class="fab-plus-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="fab-label">Lägg till</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- VY C: SEPARAT SÖKBART FILBIBLIOTEK (Huvudvy eller Modal-överlägg)   -->
+    <!-- =================================================================== -->
+    <main id="view-file-library" class="app-main" hidden>
+      <div class="file-library-surface">
+        <div class="dashboard-toolbar file-library-toolbar">
+          <div class="dashboard-title-block">
+            <div class="dashboard-title-row">
+              <h2 class="dashboard-heading">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B17FF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -4px; margin-right: 6px;">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Skolans Filbibliotek</span>
+              </h2>
+              <span id="library-total-files-badge" class="plans-quota-badge">4 filer totalt</span>
+            </div>
+            <p class="dashboard-subtitle">
+              Här samlas automatiskt alla filer och dokument från skolans aktiviteter, teman och läsårsplaneringar.
+            </p>
+          </div>
+
+          <div class="dashboard-actions-group">
+            <div class="segmented-control" role="group" aria-label="Välj vy i filbiblioteket">
+              <button type="button" id="btn-lib-view-folders" class="segment-btn active">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Mappvy (Läsår & Planeringar)</span>
+              </button>
+              <button type="button" id="btn-lib-view-list" class="segment-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Listvy – Visa alla filer</span>
+              </button>
+            </div>
+
+            <!-- Stäng-knapp som visas när Filbiblioteket är öppnat som överlägg (modal) ovanpå en planering -->
+            <button
+              type="button"
+              id="btn-close-library-overlay"
+              class="btn btn-secondary-outline btn-close-library-overlay"
+              title="Stäng Filbiblioteket och återgå till den öppna planeringen (Esc)"
+              hidden
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              <span>Stäng filbibliotek</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VY 1 I FILBIBLIOTEKET: MAPPVY (Standard) -->
+        <section id="lib-section-folders" class="view-section active" aria-label="Filbibliotek Mappvy">
+          <div class="folder-nav-bar">
+            <div id="folder-breadcrumbs" class="folder-breadcrumbs" aria-label="Mappnavigering"></div>
+            <button type="button" id="btn-folder-up" class="btn btn-secondary-outline btn-sm" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>Tillbaka en mappnivå</span>
+            </button>
+          </div>
+
+          <!-- Uppladdningsruta inuti en planerings mapp (Endast i Redigeringsläge) -->
+          <div id="plan-folder-upload-box" class="plan-folder-upload-box" hidden>
+            <input type="file" id="input-plan-folder-file" multiple hidden />
+            <div class="plan-upload-left">
+              <div class="dropzone-icon-circle" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF751F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <div class="dropzone-text-group">
+                <strong id="plan-folder-upload-title" class="dropzone-main-text">
+                  Ladda upp allmän fil till denna läsårsplanering
+                </strong>
+                <span class="dropzone-sub-text">
+                  Dra och släpp filer här eller klicka på "Ladda upp fil här" för filer som hör till planeringen utan att vara bundna till en enskild aktivitet.
+                </span>
+              </div>
+            </div>
+            <button type="button" id="btn-plan-folder-upload" class="btn btn-primary-orange">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>Ladda upp fil här</span>
+            </button>
+          </div>
+
+          <!-- Diskret tips i Läsläge inne i en planeringsmapp -->
+          <div id="plan-folder-read-hint" class="plan-folder-read-hint" hidden>
+            <span>Vill du ladda upp en fil direkt i denna planerings mapp?</span>
+            <button type="button" id="btn-unlock-from-library" class="btn btn-secondary-outline btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Lås upp Redigeringsläge</span>
+            </button>
+          </div>
+
+          <div id="folder-view-container" class="folder-view-container"></div>
+        </section>
+
+        <!-- VY 2 I FILBIBLIOTEKET: LISTVY ("Visa alla filer") -->
+        <section id="lib-section-list" class="view-section" aria-label="Filbibliotek Listvy">
+          <div class="library-list-filters-bar">
+            <div class="library-search-wrap">
+              <svg class="library-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="input-lib-search"
+                class="form-input library-search-input"
+                placeholder="Sök på filnamn, aktivitetsnamn eller planering..."
+                aria-label="Fritextsök i filbiblioteket"
+              />
+              <button type="button" id="btn-lib-clear-search" class="btn-clear-date" hidden>
+                Rensa
+              </button>
+            </div>
+
+            <div class="library-filter-controls">
+              <div class="year-selector-wrap">
+                <label for="select-lib-year" class="year-selector-label">Läsår:</label>
+                <select id="select-lib-year" class="year-select" aria-label="Filtrera filer på läsår">
+                  <option value="all" selected>Alla läsår</option>
+                  <option value="2025/2026">2025/2026</option>
+                  <option value="2026/2027">2026/2027</option>
+                  <option value="2027/2028">2027/2028</option>
+                  <option value="2028/2029">2028/2029</option>
+                </select>
+              </div>
+
+              <div class="sort-selector-wrap">
+                <label for="select-lib-sort" class="year-selector-label">Sortera:</label>
+                <select id="select-lib-sort" class="year-select" aria-label="Sortera filer">
+                  <option value="date_desc" selected>Datum (Nyast först)</option>
+                  <option value="date_asc">Datum (Äldst först)</option>
+                  <option value="name_asc">Namn (A–Ö)</option>
+                  <option value="name_desc">Namn (Ö–A)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="library-table-header" aria-hidden="true">
+            <div>Filnamn & Typ / Storlek</div>
+            <div>Läsår & Planering</div>
+            <div>Tillhör aktivitet</div>
+            <div>Uppladdad</div>
+            <div style="text-align: right;">Åtgärder</div>
+          </div>
+
+          <div id="library-list-container" class="library-list-container"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: AKTIVITETSKORT (Skapa / Visa / Redigera)         -->
+  <!-- ========================================================= -->
+  <div id="activity-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      id="activity-modal"
+      class="modal-card modal-activity"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="activity-modal-title"
+    >
+      <div class="modal-header">
+        <div class="modal-header-badges">
+          <span id="modal-label-badge" class="badge activity-label-pill">Tradition</span>
+          <span id="modal-status-badge" class="badge status-badge status-planned">Planerad</span>
+          <span id="modal-category-badge" class="badge badge-blue">Att genomföra</span>
+          <span id="modal-type-badge" class="badge badge-theme" hidden>Tema • Flera aktiviteter</span>
+          <span id="modal-term-badge" class="badge badge-neutral">Hösttermin</span>
+        </div>
+        <button type="button" id="btn-close-activity-modal" class="modal-close-btn" aria-label="Stäng fönster">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- LÄSLÄGE-VY INUTI AKTIVITETSKORTET -->
+      <div id="activity-read-view" class="modal-body">
+        <h2 id="read-activity-title" class="read-activity-title">Friidrottsdag</h2>
+
+        <div class="read-meta-grid">
+          <div class="read-meta-box meta-box-blue">
+            <span id="read-exec-label" class="meta-label">Genomförande</span>
+            <strong id="read-execution-week" class="meta-value">V. 38 (14/9–20/9)</strong>
+            <span id="read-exact-date-badge" class="exact-date-pill" hidden>Onsdag 16/9</span>
+          </div>
+
+          <div class="read-meta-box meta-box-orange">
+            <span class="meta-label">Vecka för planeringsstart</span>
+            <strong id="read-planning-week" class="meta-value">V. 34 (17/8–23/8)</strong>
+          </div>
+
+          <div class="read-meta-box">
+            <span class="meta-label">Placering / Rad</span>
+            <strong id="read-row-name" class="meta-value">Att genomföra</strong>
+          </div>
+
+          <div class="read-meta-box">
+            <span class="meta-label">Ansvarig för planering</span>
+            <strong id="read-responsible" class="meta-value">Idrottslärarna & Fritids</strong>
+          </div>
+        </div>
+
+        <div class="read-description-section">
+          <h3 id="read-desc-heading" class="section-label">Beskrivning</h3>
+          <div id="read-description" class="read-description-box"></div>
+        </div>
+
+        <!-- LÄRDOMAR TILL NÄSTA ÅR (Synligt för alla i läsläge om text finns) -->
+        <div id="read-lessons-section" class="read-lessons-section" hidden>
+          <h3 class="section-label read-lessons-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"></path>
+            </svg>
+            <span>Lärdomar till nästa år</span>
+          </h3>
+          <div id="read-lessons-text" class="read-lessons-box"></div>
+        </div>
+
+        <!-- SKRIVSKYDDAD CHECKLISTA I LÄSLÄGE (För enskild aktivitet – dold om 0 punkter) -->
+        <div id="read-checklist-section" class="read-checklist-section" hidden>
+          <div class="read-checklist-header">
+            <div class="read-checklist-title-wrap">
+              <h3 class="section-label read-checklist-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF751F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+                <span>Checklista – Att göra</span>
+              </h3>
+              <span id="read-checklist-counter" class="checklist-counter">0/0 klara</span>
+            </div>
+            <div class="checklist-progress-track" aria-hidden="true">
+              <div id="read-checklist-progress-bar" class="checklist-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+          <ul id="read-checklist-list" class="read-checklist-list" aria-label="Skrivskyddad checklista"></ul>
+          <div class="read-checklist-footer-hint">
+            <span>Checklistan är skrivskyddad i Läsläge.</span>
+            <button type="button" id="btn-unlock-from-read-checklist" class="read-checklist-unlock-link">
+              Lås upp Redigeringsläge för att bocka av eller ändra
+            </button>
+          </div>
+        </div>
+
+        <!-- BIFOGADE FILER I LÄSLÄGE (För enskild aktivitet) -->
+        <div id="read-attachments-section" class="read-attachments-section" hidden>
+          <div class="attachments-section-header">
+            <h3 class="section-label attachments-section-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B17FF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+              <span>Bifogade filer & dokument</span>
+            </h3>
+            <span id="read-attachments-count-pill" class="attachments-count-pill">0 filer</span>
+          </div>
+          <div id="read-attachments-list" class="attachments-list"></div>
+        </div>
+
+        <!-- DELAKTIVITETER I LÄSLÄGE -->
+        <div id="read-subactivities-section" class="subactivities-box" hidden>
+          <div class="subactivities-header">
+            <h3 class="subactivities-heading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+              <span>Delaktiviteter i temat – klicka för att växla</span>
+            </h3>
+          </div>
+
+          <div id="read-subactivity-tabs" class="subactivity-tabs" role="tablist"></div>
+
+          <div id="read-subactivity-detail" class="subactivity-detail-card">
+            <div class="subactivity-detail-top">
+              <div>
+                <span id="read-sub-step-label" class="sub-step-badge">Delaktivitet 1</span>
+                <h4 id="read-sub-title" class="sub-detail-title">Uppstart</h4>
+              </div>
+              <div class="sub-detail-badges">
+                <span id="read-sub-week-badge" class="badge badge-blue">V. 42</span>
+                <span id="read-sub-date-badge" class="exact-date-pill" hidden>Tisdag 13/10</span>
+              </div>
+            </div>
+
+            <div class="sub-detail-meta">
+              <strong>Ansvarig:</strong> <span id="read-sub-responsible">–</span>
+            </div>
+
+            <div id="read-sub-description" class="sub-detail-desc"></div>
+
+            <!-- SKRIVSKYDDAD CHECKLISTA FÖR VALD DELAKTIVITET I LÄSLÄGE (Dold om 0 punkter) -->
+            <div id="read-sub-checklist-section" class="read-checklist-section read-sub-checklist-section" hidden>
+              <div class="read-checklist-header">
+                <div class="read-checklist-title-wrap">
+                  <h5 class="section-label read-checklist-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF751F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 11l3 3L22 4"></path>
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    <span id="read-sub-checklist-heading">Checklista för delaktiviteten</span>
+                  </h5>
+                  <span id="read-sub-checklist-counter" class="checklist-counter">0/0 klara</span>
+                </div>
+                <div class="checklist-progress-track" aria-hidden="true">
+                  <div id="read-sub-checklist-progress-bar" class="checklist-progress-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+              <ul id="read-sub-checklist-list" class="read-checklist-list" aria-label="Skrivskyddad checklista för delaktivitet"></ul>
+              <div class="read-checklist-footer-hint">
+                <span>Skrivskyddad i Läsläge.</span>
+                <button type="button" id="btn-unlock-from-sub-checklist" class="read-checklist-unlock-link">
+                  Lås upp Redigeringsläge för att bocka av eller ändra
+                </button>
+              </div>
+            </div>
+
+            <!-- BIFOGADE FILER FÖR VALD DELAKTIVITET I LÄSLÄGE -->
+            <div id="read-sub-attachments-section" class="sub-attachments-box" hidden>
+              <div class="attachments-section-header">
+                <h5 class="section-label attachments-section-label">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B17FF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                  </svg>
+                  <span id="read-sub-attachments-heading">Bifogade filer för delaktiviteten</span>
+                </h5>
+                <span id="read-sub-attachments-count" class="attachments-count-pill">0 filer</span>
+              </div>
+              <div id="read-sub-attachments-list" class="attachments-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer modal-footer-between">
+          <button type="button" id="btn-unlock-from-card" class="btn btn-secondary-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Lås upp Redigeringsläge för att ändra / bocka av</span>
+          </button>
+          <div class="modal-footer-right">
+            <button
+              type="button"
+              id="btn-print-activity"
+              class="btn btn-secondary-blue"
+              title="Skriv ut aktiviteten eller temat på A4 / Spara som PDF"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Skriv ut / Spara PDF</span>
+            </button>
+            <button type="button" id="btn-read-close" class="btn btn-primary-blue">Stäng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REDIGERINGSLÄGE-VY INUTI AKTIVITETSKORTET (Tvåkolumnslayout på dator + alltid synlig sidfot) -->
+      <form id="activity-edit-form" class="activity-edit-form" hidden>
+        <div class="modal-body activity-edit-scroll-body">
+          <div class="activity-edit-top-bar">
+            <h2 id="activity-modal-title" class="form-modal-heading">Redigera aktivitet</h2>
+
+            <!-- Kompakt kryssruta för Temaplanering med hover-inforuta -->
+            <div class="compact-theme-toggle-wrap">
+              <label class="compact-theme-checkbox-label" for="chk-is-multi-activity">
+                <input type="checkbox" id="chk-is-multi-activity" class="multi-mode-checkbox" />
+                <span>Temaplanering</span>
+              </label>
+              <span
+                class="theme-info-trigger"
+                tabindex="0"
+                role="button"
+                aria-label="Information om Temaplanering"
+                aria-describedby="theme-info-tooltip"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span id="theme-info-tooltip" class="theme-info-tooltip" role="tooltip">
+                  <strong>Temaplanering över en eller flera veckor</strong>
+                  Kryssa i för att planera ett sammanhängande tema (t.ex. Tema Vatten) med flera delaktiviteter, egna datum, checklistor och filer under samma rubrik.
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <div class="activity-edit-columns">
+            <!-- VÄNSTER KOLUMN (ca 58 %): Grunduppgifter & Delaktiviteter -->
+            <div class="activity-edit-col-left">
+              <div class="form-grid">
+                <div class="form-group form-col-full">
+                  <label for="input-act-title" id="label-act-title" class="form-label">
+                    Rubrik (Aktivitetens namn) *
+                  </label>
+                  <input
+                    type="text"
+                    id="input-act-title"
+                    class="form-input"
+                    placeholder="T.ex. Friidrottsdag, Tema Vatten, Luciafirande..."
+                    required
+                  />
+                </div>
+
+                <!-- 6 förvalda färgetiketter -->
+                <div class="form-group form-col-full">
+                  <span class="form-label">Etikett &amp; färg (följer aktiviteten i hela tidslinjen)</span>
+                  <input type="hidden" id="input-act-label" value="tradition" />
+                  <div id="activity-label-picker" class="label-picker-grid" role="radiogroup" aria-label="Välj etikett och färg"></div>
+                </div>
+
+                <!-- Aktivitetsstatus (Planerad / Pågår / Genomförd) -->
+                <div class="form-group form-col-full">
+                  <span class="form-label">Status</span>
+                  <input type="hidden" id="input-act-status" value="planned" />
+                  <div id="activity-status-picker" class="status-picker-segmented" role="radiogroup" aria-label="Välj aktivitetsstatus"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="select-act-row" class="form-label">Placering / Rad *</label>
+                  <select id="select-act-row" class="form-select" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="input-act-responsible" id="label-act-responsible" class="form-label">
+                    Ansvarig för planering
+                  </label>
+                  <input
+                    type="text"
+                    id="input-act-responsible"
+                    class="form-input"
+                    placeholder="Namn eller arbetslag, t.ex. SO-gruppen"
+                  />
+                </div>
+
+                <!-- Startvecka / Genomförandevecka -->
+                <div class="form-group">
+                  <label for="select-act-exec-week" id="label-exec-week" class="form-label">
+                    <span class="label-dot dot-blue"></span>
+                    <span id="label-exec-week-text">Genomförandevecka *</span>
+                  </label>
+                  <select id="select-act-exec-week" class="form-select select-blue" required></select>
+                </div>
+
+                <!-- Slutvecka (Visas endast när Tema/Flerveckors-rutan är ikryssad) -->
+                <div id="group-end-week" class="form-group" hidden>
+                  <label for="select-act-end-week" class="form-label">
+                    <span class="label-dot dot-blue"></span> Till och med vecka (Slutvecka) *
+                  </label>
+                  <select id="select-act-end-week" class="form-select select-blue"></select>
+                </div>
+
+                <!-- Exakt datum (Visas för enskild aktivitet när Tema-rutan INTE är ikryssad) -->
+                <div id="group-single-exact-date" class="form-group">
+                  <label for="input-act-exact-date" class="form-label">
+                    Exakt datum för genomförande (valfritt)
+                  </label>
+                  <div class="exact-date-input-row">
+                    <input type="date" id="input-act-exact-date" class="form-input" />
+                    <button
+                      type="button"
+                      id="btn-clear-single-date"
+                      class="btn-clear-date"
+                      title="Rensa exakt datum"
+                    >
+                      Rensa
+                    </button>
+                  </div>
+                  <div id="single-weekday-pills" class="weekday-quick-pills"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="select-act-plan-week" class="form-label">
+                    <span class="label-dot dot-orange"></span> Vecka för planeringsstart
+                  </label>
+                  <select id="select-act-plan-week" class="form-select select-orange"></select>
+                  <span class="form-hint">Visar en kompakt bricka i den översta "Planera"-raden.</span>
+                </div>
+
+                <!-- Vänlig orange kalendervarning vid lov / studiedag / röd dag (blockerar ej sparande) -->
+                <div id="activity-calendar-warning" class="calendar-conflict-warning form-col-full" role="status" hidden></div>
+
+                <div class="form-group form-col-full">
+                  <label for="input-act-description" id="label-act-description" class="form-label">
+                    Beskrivning
+                  </label>
+                  <textarea
+                    id="input-act-description"
+                    class="form-textarea"
+                    rows="3"
+                    placeholder="Beskriv upplägg, tider, lokaler eller viktig information..."
+                  ></textarea>
+                </div>
+
+                <!-- Varm ruta för Lärdomar till nästa år (Synlig för alla i läsläge när ifylld) -->
+                <div class="form-group form-col-full lessons-edit-card">
+                  <label for="input-act-lessons" class="form-label lessons-edit-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9 18h6"></path>
+                      <path d="M10 22h4"></path>
+                      <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"></path>
+                    </svg>
+                    <span>Lärdomar till nästa år (valfritt – synligt för all personal)</span>
+                  </label>
+                  <textarea
+                    id="input-act-lessons"
+                    class="form-textarea lessons-textarea"
+                    rows="2"
+                    placeholder="Vad fungerade bra och vad bör vi tänka på till nästa år?"
+                  ></textarea>
+                  <span id="lessons-completed-hint" class="lessons-completed-hint" hidden>
+                    Aktiviteten är markerad som genomförd – passa gärna på att skriva ner ett par korta råd till nästa läsårs planering!
+                  </span>
+                </div>
+              </div>
+
+              <!-- DELAKTIVITETER I TEMAT -->
+              <div id="edit-subactivities-section" class="subactivities-edit-box" hidden>
+                <div class="subactivities-edit-header">
+                  <div>
+                    <h3 class="subactivities-heading">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                      </svg>
+                      <span>Delaktiviteter under temat</span>
+                    </h3>
+                    <p class="subactivities-subtext">
+                      Växla mellan delaktiviteterna via flikarna nedan eller lägg till fler aktiviteter i temat.
+                    </p>
+                  </div>
+                  <button type="button" id="btn-add-subactivity" class="btn btn-secondary-blue btn-sm">
+                    + Lägg till delaktivitet
+                  </button>
+                </div>
+
+                <div id="edit-subactivity-tabs" class="subactivity-tabs" role="tablist"></div>
+
+                <div class="subactivity-editor-card">
+                  <div class="subactivity-editor-top">
+                    <span id="edit-sub-badge-label" class="sub-step-badge">Delaktivitet 1</span>
+                    <button
+                      type="button"
+                      id="btn-remove-subactivity"
+                      class="btn-remove-sub"
+                      title="Ta bort denna delaktivitet ur temat"
+                    >
+                      Ta bort delaktivitet
+                    </button>
+                  </div>
+
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="input-sub-title" class="form-label">Delaktivitetens rubrik *</label>
+                      <input
+                        type="text"
+                        id="input-sub-title"
+                        class="form-input"
+                        placeholder="T.ex. Uppstart & Experiment, Studiebesök..."
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="input-sub-responsible" class="form-label">Ansvarig för delaktiviteten</label>
+                      <input
+                        type="text"
+                        id="input-sub-responsible"
+                        class="form-input"
+                        placeholder="T.ex. NO-lärarna, Klasslärare Åk 4–6..."
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="select-sub-week" class="form-label">Genomförandevecka (inom temat)</label>
+                      <select id="select-sub-week" class="form-select select-blue"></select>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="input-sub-exact-date" class="form-label">Exakt datum (valfritt)</label>
+                      <div class="exact-date-input-row">
+                        <input type="date" id="input-sub-exact-date" class="form-input" />
+                        <button
+                          type="button"
+                          id="btn-clear-sub-date"
+                          class="btn-clear-date"
+                          title="Rensa exakt datum"
+                        >
+                          Rensa
+                        </button>
+                      </div>
+                      <div id="sub-weekday-pills" class="weekday-quick-pills"></div>
+                    </div>
+
+                    <div id="sub-calendar-warning" class="calendar-conflict-warning form-col-full" role="status" hidden></div>
+
+                    <div class="form-group form-col-full">
+                      <label for="input-sub-description" class="form-label">Beskrivning av delaktiviteten</label>
+                      <textarea
+                        id="input-sub-description"
+                        class="form-textarea"
+                        rows="2"
+                        placeholder="Beskriv vad som ska göras under denna delaktivitet..."
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- HÖGER KOLUMN (ca 42 %): Arbetssyta med Checklista & Bifogade filer -->
+            <div class="activity-edit-col-right">
+              <!-- CHECKLISTA ("ATT GÖRA") - ENDAST SYNLIG I REDIGERINGSLÄGE -->
+              <div id="checklist-section" class="checklist-section">
+                <div class="checklist-header">
+                  <div class="checklist-title-wrap">
+                    <h3 class="checklist-title">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF751F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                      </svg>
+                      <span id="checklist-heading-text">Checklista – Att göra inför aktiviteten</span>
+                    </h3>
+                    <span id="checklist-counter" class="checklist-counter">0/0 klara</span>
+                  </div>
+                  <p class="checklist-subtitle">
+                    Endast synlig i redigeringsläge. Tryck Enter i fälten nedan för att lägga till punkt.
+                  </p>
+                  <div class="checklist-progress-track" aria-hidden="true">
+                    <div id="checklist-progress-bar" class="checklist-progress-fill" style="width: 0%;"></div>
+                  </div>
+                </div>
+
+                <div id="checklist-items-container" class="checklist-items-container"></div>
+
+                <div class="checklist-add-bar">
+                  <input
+                    type="text"
+                    id="input-new-check-text"
+                    class="form-input check-input-task"
+                    placeholder="Ny uppgift (t.ex. Boka idrottsplats)..."
+                  />
+                  <input
+                    type="text"
+                    id="input-new-check-assignee"
+                    class="form-input check-input-person"
+                    placeholder="Ansvarig person..."
+                  />
+                  <button type="button" id="btn-add-check-item" class="btn btn-secondary-orange btn-sm">
+                    + Lägg till
+                  </button>
+                </div>
+              </div>
+
+              <!-- BIFOGADE FILER (För aktiviteten eller aktiv delaktivitet i temat) -->
+              <div id="edit-attachments-section" class="edit-attachments-section">
+                <div class="attachments-edit-header">
+                  <div class="attachments-title-wrap">
+                    <h3 class="attachments-title">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B17FF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                      </svg>
+                      <span id="attachments-heading-text">Bifogade filer – Dokument & bilagor</span>
+                    </h3>
+                    <span id="attachments-counter" class="attachments-count-pill">0 filer</span>
+                  </div>
+                  <p id="attachments-subtitle-text" class="attachments-subtitle">
+                    Bifoga från datorn eller hämta filer som redan finns i skolans Filbibliotek.
+                  </p>
+                </div>
+
+                <!-- Enkel uppladdningsyta: Dra-och-släpp + "Välj fil från datorn" + "Hämta från Filbiblioteket" -->
+                <div id="file-dropzone" class="file-dropzone" role="region" aria-label="Ladda upp eller hämta filer">
+                  <input type="file" id="input-file-upload" multiple hidden />
+                  <div class="dropzone-top-row">
+                    <div class="dropzone-icon-circle" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B17FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                    </div>
+                    <div class="dropzone-text-group">
+                      <strong class="dropzone-main-text">Dra och släpp filer här</strong>
+                      <span class="dropzone-sub-text">
+                        eller använd knapparna nedan (PDF, bilder, dokument m.m.)
+                      </span>
+                    </div>
+                  </div>
+                  <div class="dropzone-buttons-wrap">
+                    <button type="button" id="btn-select-files" class="btn btn-primary-blue btn-sm">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                      </svg>
+                      <span>Välj fil från datorn</span>
+                    </button>
+                    <button type="button" id="btn-pick-from-library" class="btn btn-secondary-blue btn-sm">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                      <span>Hämta från Filbiblioteket</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="edit-attachments-list" class="attachments-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alltid synlig fast sidfot längst ner i modalen -->
+        <div class="modal-footer modal-footer-between activity-edit-sticky-footer">
+          <div class="modal-footer-left">
+            <button type="button" id="btn-delete-activity" class="btn btn-danger-ghost btn-sm">
+              Ta bort aktivitet
+            </button>
+            <button type="button" id="btn-open-copy-activity" class="btn btn-secondary-blue btn-sm" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Kopiera till annan planering...</span>
+            </button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" id="btn-cancel-activity" class="btn btn-ghost">Avbryt</button>
+            <button type="button" id="btn-save-activity" class="btn btn-primary-orange">
+              Spara aktivitet
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: PIN-KOD FÖR SKOLANS REDIGERINGSLÄGE              -->
+  <!-- ========================================================= -->
+  <div id="pin-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pin-modal-title"
+    >
+      <div class="modal-header">
+        <div class="pin-icon-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF751F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+          </svg>
+        </div>
+        <button type="button" id="btn-close-pin-modal" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="pin-form" class="modal-body">
+        <h2 id="pin-modal-title" class="form-modal-heading">Aktivera Redigeringsläge</h2>
+        <p class="modal-helper-text">
+          Ange redigerings-PIN för <strong id="pin-school-name-label">skolan</strong> för att skapa eller ändra planeringar, aktiviteter, rader och checklistor.
+        </p>
+
+        <div class="pin-input-wrapper">
+          <label for="input-pin-code" class="form-label">Redigerings-PIN / lösenord</label>
+          <input
+            type="password"
+            id="input-pin-code"
+            class="form-input pin-code-input"
+            maxlength="16"
+            placeholder="••••"
+            autocomplete="off"
+            required
+          />
+          <span id="pin-hint-badge" class="pin-hint-badge">Test-PIN för denna skola: <strong>1234</strong></span>
+          <p id="pin-error-msg" class="form-error-msg" hidden>
+            Felaktig PIN-kod för denna skola. Försök igen.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-pin" class="btn btn-ghost">Avbryt</button>
+          <button type="submit" class="btn btn-primary-orange">Lås upp redigeringsläge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: LÄGG TILL / REDIGERA KATEGORIRAD                 -->
+  <!-- ========================================================= -->
+  <div id="row-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="row-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="row-modal-title" class="form-modal-heading" style="margin: 0;">Lägg till ny rad</h2>
+        <button type="button" id="btn-close-row-modal" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="row-form" class="modal-body">
+        <div class="form-group">
+          <label for="input-row-name" class="form-label">Radens rubrik *</label>
+          <input
+            type="text"
+            id="input-row-name"
+            class="form-input"
+            placeholder="T.ex. Övrigt, Fritidshemmet, Elevhälsa..."
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="input-row-subtitle" class="form-label">Kort beskrivning / underrubrik</label>
+          <input
+            type="text"
+            id="input-row-subtitle"
+            class="form-input"
+            placeholder="T.ex. Externa händelser & gemensamma insatser"
+          />
+        </div>
+
+        <div class="modal-footer modal-footer-between">
+          <div>
+            <button type="button" id="btn-delete-row" class="btn btn-danger-ghost" hidden>
+              Ta bort rad
+            </button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" id="btn-cancel-row" class="btn btn-ghost">Avbryt</button>
+            <button type="submit" class="btn btn-primary-blue">Spara rad</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: REDIGERA SKOLANS NAMN & BESKRIVNING              -->
+  <!-- ========================================================= -->
+  <div id="school-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="school-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="school-modal-title" class="form-modal-heading" style="margin: 0;">Redigera skolinformation</h2>
+        <button type="button" id="btn-close-school-modal" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="school-form" class="modal-body">
+        <div class="form-group">
+          <label for="input-school-name" class="form-label">Skolans namn *</label>
+          <input
+            type="text"
+            id="input-school-name"
+            class="form-input"
+            placeholder="T.ex. Karlborg skola"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="input-school-desc" class="form-label">Kort beskrivning</label>
+          <textarea
+            id="input-school-desc"
+            class="form-textarea"
+            rows="3"
+            placeholder="Kort beskrivning som visas i skolans sidhuvud..."
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-school" class="btn btn-ghost">Avbryt</button>
+          <button type="submit" class="btn btn-primary-blue">Spara ändringar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: SKAPA / REDIGERA LÄSÅRSPLANERING                 -->
+  <!-- ========================================================= -->
+  <div id="plan-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="plan-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="plan-modal-title" class="form-modal-heading" style="margin: 0;">Skapa ny läsårsplanering</h2>
+        <button type="button" id="btn-close-plan-modal" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="plan-form" class="modal-body">
+        <div class="form-group">
+          <label for="input-plan-name" class="form-label">Planeringens namn *</label>
+          <input
+            type="text"
+            id="input-plan-name"
+            class="form-input"
+            placeholder="T.ex. Gemensamt Årshjul F–6, Mellanstadiet, Fritidshemmet..."
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="select-plan-academic-year" class="form-label">Läsår *</label>
+          <select id="select-plan-academic-year" class="form-select" required>
+            <option value="2025/2026">2025/2026</option>
+            <option value="2026/2027" selected>2026/2027</option>
+            <option value="2027/2028">2027/2028</option>
+            <option value="2028/2029">2028/2029</option>
+          </select>
+          <span class="form-hint">
+            Ny planering skapas med grundraderna "Att genomföra" och "Planera".
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="input-plan-desc" class="form-label">Kort beskrivning</label>
+          <textarea
+            id="input-plan-desc"
+            class="form-textarea"
+            rows="3"
+            placeholder="Beskriv kort vilka arbetslag eller årskurser planeringen gäller..."
+          ></textarea>
+        </div>
+
+        <p id="plan-modal-error" class="form-error-msg" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-plan" class="btn btn-ghost">Avbryt</button>
+          <button type="submit" id="btn-save-plan" class="btn btn-primary-orange">Spara planering</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: DUPLICERA LÄSÅRSPLANERING                        -->
+  <!-- ========================================================= -->
+  <div id="duplicate-plan-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="duplicate-plan-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="duplicate-plan-modal-title" class="form-modal-heading" style="margin: 0;">Duplicera läsårsplanering</h2>
+        <button type="button" id="btn-close-duplicate-modal" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="duplicate-plan-form" class="modal-body">
+        <p class="modal-helper-text">
+          Alla rader, aktiviteter, delaktiviteter och checklistor kopieras till den nya planeringen.
+        </p>
+
+        <div class="form-group">
+          <label for="input-dup-plan-name" class="form-label">Namn på den nya kopian *</label>
+          <input
+            type="text"
+            id="input-dup-plan-name"
+            class="form-input"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="select-dup-academic-year" class="form-label">Välj läsår för kopian *</label>
+          <select id="select-dup-academic-year" class="form-select" required>
+            <option value="2025/2026">2025/2026</option>
+            <option value="2026/2027">2026/2027</option>
+            <option value="2027/2028">2027/2028</option>
+            <option value="2028/2029">2028/2029</option>
+          </select>
+          <span class="form-hint">Du kan duplicera till samma läsår eller till ett kommande läsår.</span>
+        </div>
+
+        <p id="dup-plan-error" class="form-error-msg" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-duplicate" class="btn btn-ghost">Avbryt</button>
+          <button type="submit" class="btn btn-primary-blue">Duplicera planering</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 7: LÄGG TILL NY SKOLA PÅ STARTSIDAN                 -->
+  <!-- ========================================================= -->
+  <div id="new-school-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-school-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="new-school-modal-title" class="form-modal-heading" style="margin: 0;">Lägg till ny skola</h2>
+        <button type="button" id="btn-close-new-school-modal" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="new-school-form" class="modal-body">
+        <p class="modal-helper-text">
+          Skapa en ny arbetsyta för din skola med eget läslösenord och egen redigerings-PIN.
+        </p>
+
+        <div class="form-group">
+          <label for="input-new-school-name" class="form-label">Skolans namn *</label>
+          <input
+            type="text"
+            id="input-new-school-name"
+            class="form-input"
+            placeholder="T.ex. Ängskolan"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="input-new-school-desc" class="form-label">Beskrivning (valfritt)</label>
+          <textarea
+            id="input-new-school-desc"
+            class="form-textarea"
+            rows="2"
+            placeholder="Kort beskrivning av skolan..."
+          ></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="input-new-school-read-pwd" class="form-label">Läslösenord *</label>
+            <input
+              type="text"
+              id="input-new-school-read-pwd"
+              class="form-input"
+              placeholder="T.ex. angskolan"
+              required
+            />
+            <span class="form-hint">För all personal (läsläge).</span>
+          </div>
+
+          <div class="form-group">
+            <label for="input-new-school-edit-pin" class="form-label">Redigerings-PIN *</label>
+            <input
+              type="text"
+              id="input-new-school-edit-pin"
+              class="form-input"
+              placeholder="T.ex. 2468"
+              required
+            />
+            <span class="form-hint">För att skapa & ändra.</span>
+          </div>
+        </div>
+
+        <p id="new-school-error" class="form-error-msg" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-new-school" class="btn btn-ghost">Avbryt</button>
+          <button type="submit" class="btn btn-primary-orange">Skapa skola</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: FÖRHANDSGRANSKNING AV BIFOGAD FIL (Bild/PDF/Text)-->
+  <!-- ========================================================= -->
+  <div id="file-preview-modal-backdrop" class="modal-backdrop modal-backdrop-preview" hidden>
+    <div
+      class="modal-card modal-preview"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="preview-file-title"
+    >
+      <div class="modal-header preview-modal-header">
+        <div class="preview-header-info">
+          <span id="preview-file-type-badge" class="file-type-badge badge-type-pdf">PDF</span>
+          <div class="preview-title-block">
+            <h2 id="preview-file-title" class="preview-file-title">Dokument.pdf</h2>
+            <span id="preview-file-meta" class="preview-file-meta">24 KB</span>
+          </div>
+        </div>
+        <div class="preview-header-actions">
+          <button type="button" id="btn-preview-download" class="btn btn-primary-blue btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Ladda ner fil</span>
+          </button>
+          <button type="button" id="btn-close-preview-modal" class="modal-close-btn" aria-label="Stäng förhandsgranskning">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-stage-container" class="preview-stage-container"></div>
+
+      <div class="modal-footer preview-modal-footer">
+        <button type="button" id="btn-preview-newtab" class="btn btn-secondary-blue btn-sm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span>Öppna i ny flik</span>
+        </button>
+        <button type="button" id="btn-footer-close-preview" class="btn btn-ghost">Stäng förhandsgranskning</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 9: HÄMTA BEFINTLIGA FILER FRÅN FILBIBLIOTEKET       -->
+  <!-- ========================================================= -->
+  <div id="library-picker-modal-backdrop" class="modal-backdrop modal-backdrop-elevated" hidden>
+    <div
+      class="modal-card modal-picker"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="library-picker-title"
+    >
+      <div class="modal-header">
+        <div>
+          <h2 id="library-picker-title" class="form-modal-heading" style="margin: 0;">Hämta filer från Filbiblioteket</h2>
+          <p class="modal-subtitle-sm">
+            Välj en eller flera befintliga filer från skolans Filbibliotek för att bifoga dem här.
+          </p>
+        </div>
+        <button type="button" id="btn-close-library-picker" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body picker-modal-body">
+        <div class="picker-filters-bar">
+          <div class="library-search-wrap" style="max-width: none; flex: 1;">
+            <svg class="library-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="input-picker-search"
+              class="form-input library-search-input"
+              placeholder="Sök på filnamn, aktivitetsnamn eller planering..."
+              aria-label="Sök bland filer i Filbiblioteket"
+            />
+            <button type="button" id="btn-picker-clear-search" class="btn-clear-date" hidden>
+              Rensa
+            </button>
+          </div>
+
+          <div class="year-selector-wrap">
+            <label for="select-picker-year" class="year-selector-label">Läsår:</label>
+            <select id="select-picker-year" class="year-select" aria-label="Filtrera filer på läsår">
+              <option value="all" selected>Alla läsår</option>
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027">2026/2027</option>
+              <option value="2027/2028">2027/2028</option>
+              <option value="2028/2029">2028/2029</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="library-picker-list" class="library-picker-list"></div>
+      </div>
+
+      <div class="modal-footer modal-footer-between" style="padding: 0.9rem 1.5rem 1.15rem; margin-top: 0;">
+        <span id="picker-selected-count" class="picker-selected-pill">0 filer valda</span>
+        <div class="modal-footer-right">
+          <button type="button" id="btn-cancel-library-picker" class="btn btn-ghost">Avbryt</button>
+          <button type="button" id="btn-confirm-library-picker" class="btn btn-primary-blue" disabled>
+            Lägg till valda filer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 10: KOPIERA AKTIVITET TILL ANNAN PLANERING          -->
+  <!-- ========================================================= -->
+  <div id="copy-activity-modal-backdrop" class="modal-backdrop modal-backdrop-elevated" hidden>
+    <div
+      class="modal-card modal-small"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="copy-activity-modal-title"
+    >
+      <div class="modal-header">
+        <h2 id="copy-activity-modal-title" class="form-modal-heading" style="margin: 0;">Kopiera aktivitet till annan planering</h2>
+        <button type="button" id="btn-close-copy-activity" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="copy-activity-form" class="modal-body">
+        <p class="modal-helper-text">
+          Kopierar <strong id="copy-activity-name-display">aktiviteten</strong> inklusive etikett, veckor, beskrivning, checklista, delaktiviteter och bifogade filer. Originalet ändras inte.
+        </p>
+
+        <div class="form-group">
+          <label for="select-copy-target-plan" class="form-label">Välj målplanering *</label>
+          <select id="select-copy-target-plan" class="form-select" required></select>
+          <span class="form-hint">Om originalet ligger på en egen rad som saknas i målplaneringen placeras kopian på "Att genomföra".</span>
+        </div>
+
+        <p id="copy-activity-error" class="form-error-msg" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-copy-activity" class="btn btn-ghost">Avbryt</button>
+          <button type="submit" id="btn-confirm-copy-activity" class="btn btn-primary-orange">Kopiera aktivitet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 11: SKOLANS LÄSÅRSTIDER, LOV & STUDIEDAGAR (C1)     -->
+  <!-- ========================================================= -->
+  <div id="school-calendar-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      class="modal-card modal-calendar"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="school-calendar-modal-title"
+    >
+      <div class="modal-header">
+        <div class="calendar-modal-header-left">
+          <h2 id="school-calendar-modal-title" class="form-modal-heading" style="margin: 0;">
+            Skolans läsårstider, lov &amp; studiedagar
+          </h2>
+          <p class="modal-subtitle-sm">
+            Används som bakgrundslager i alla skolans planeringar (gråtonar lovveckor, markerar studiedagar och varnar vid krockar).
+          </p>
+        </div>
+        <button type="button" id="btn-close-school-calendar" class="modal-close-btn" aria-label="Stäng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body calendar-modal-body">
+        <div class="calendar-year-bar">
+          <div class="year-selector-wrap">
+            <label for="select-cal-academic-year" class="year-selector-label">Läsår:</label>
+            <select id="select-cal-academic-year" class="year-select" aria-label="Välj läsår för skolans läsårstider">
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027" selected>2026/2027</option>
+              <option value="2027/2028">2027/2028</option>
+              <option value="2028/2029">2028/2029</option>
+            </select>
+          </div>
+          <span id="cal-mode-pill" class="badge badge-neutral">Läsläge (skrivskyddad)</span>
+        </div>
+
+        <!-- LÄSLÄGE: Ren, skrivskyddad översikt -->
+        <div id="cal-read-view" class="cal-read-view">
+          <div class="cal-terms-summary-grid">
+            <div class="cal-term-summary-card">
+              <span class="meta-label">Hösttermin</span>
+              <strong id="cal-read-ht-dates" class="cal-term-dates-value">18 aug 2026 – 18 dec 2026</strong>
+            </div>
+            <div class="cal-term-summary-card">
+              <span class="meta-label">Vårtermin</span>
+              <strong id="cal-read-vt-dates" class="cal-term-dates-value">11 jan 2027 – 11 jun 2027</strong>
+            </div>
+          </div>
+
+          <div class="cal-read-columns">
+            <div class="cal-section-card">
+              <h3 class="cal-section-heading">Lov under läsåret</h3>
+              <ul id="cal-read-breaks-list" class="cal-items-list"></ul>
+            </div>
+
+            <div class="cal-section-card">
+              <h3 class="cal-section-heading">Studiedagar</h3>
+              <ul id="cal-read-studydays-list" class="cal-items-list"></ul>
+            </div>
+          </div>
+
+          <div class="modal-footer modal-footer-between" style="margin-top: 1.15rem;">
+            <button type="button" id="btn-unlock-from-calendar" class="btn btn-secondary-outline btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Lås upp Redigeringsläge för att ändra läsårstider</span>
+            </button>
+            <button type="button" id="btn-cal-read-close" class="btn btn-primary-blue">Stäng</button>
+          </div>
+        </div>
+
+        <!-- REDIGERINGSLÄGE: Ändra terminsdatum, lov & studiedagar -->
+        <form id="cal-edit-form" class="cal-edit-form" hidden>
+          <div class="cal-section-card">
+            <h3 class="cal-section-heading">Terminsstart &amp; terminsslut</h3>
+            <p class="cal-section-hint">
+              Tidslinjen visar automatiskt 2 veckors planeringsmarginal före terminsstart, och veckor med befintliga aktiviteter behålls alltid.
+            </p>
+            <div class="cal-dates-grid">
+              <div class="form-group">
+                <label for="input-cal-ht-start" class="form-label">Hösttermin start</label>
+                <input type="date" id="input-cal-ht-start" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label for="input-cal-ht-end" class="form-label">Hösttermin slut</label>
+                <input type="date" id="input-cal-ht-end" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label for="input-cal-vt-start" class="form-label">Vårtermin start</label>
+                <input type="date" id="input-cal-vt-start" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label for="input-cal-vt-end" class="form-label">Vårtermin slut</label>
+                <input type="date" id="input-cal-vt-end" class="form-input" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-section-card">
+            <h3 class="cal-section-heading">Lov (t.ex. Höstlov, Jullov, Sportlov, Påsklov)</h3>
+            <div id="cal-edit-breaks-list" class="cal-edit-list"></div>
+            <div class="cal-add-row cal-add-break-row">
+              <input
+                type="text"
+                id="input-new-break-name"
+                class="form-input"
+                placeholder="Namn, t.ex. Höstlov"
+              />
+              <input type="date" id="input-new-break-start" class="form-input" aria-label="Lovets startdatum" />
+              <input type="date" id="input-new-break-end" class="form-input" aria-label="Lovets slutdatum" />
+              <button type="button" id="btn-add-break" class="btn btn-secondary-blue btn-sm">
+                + Lägg till lov
+              </button>
+            </div>
+          </div>
+
+          <div class="cal-section-card">
+            <h3 class="cal-section-heading">Studiedagar</h3>
+            <div id="cal-edit-studydays-list" class="cal-edit-list"></div>
+            <div class="cal-add-row cal-add-studyday-row">
+              <input type="date" id="input-new-studyday-date" class="form-input" aria-label="Studiedagens datum" />
+              <input
+                type="text"
+                id="input-new-studyday-label"
+                class="form-input"
+                placeholder="Beskrivning, t.ex. Studiedag – Kollegialt lärande"
+              />
+              <button type="button" id="btn-add-studyday" class="btn btn-secondary-orange btn-sm">
+                + Lägg till studiedag
+              </button>
+            </div>
+          </div>
+
+          <div class="modal-footer modal-footer-between" style="margin-top: 1rem;">
+            <button type="button" id="btn-reset-calendar-default" class="btn btn-ghost-subtle btn-sm">
+              Återställ standardtider
+            </button>
+            <div class="modal-footer-right">
+              <button type="button" id="btn-cancel-school-calendar" class="btn btn-ghost">Avbryt</button>
+              <button type="submit" id="btn-save-school-calendar" class="btn btn-primary-orange">
+                Spara läsårstider
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedikerad A4-utskriftsyta (Endast synlig vid utskrift / Spara PDF via @media print) -->
+  <div id="print-sheet-container" class="print-sheet-container" hidden aria-hidden="true"></div>
+
+  <!-- Toast-notifiering -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- JavaScript-moduler -->
+  <script src="js/dateUtils.js"></script>
+  <script src="js/schoolCalendar.js"></script>
+  <script src="js/dataService.js"></script>
+  <script src="js/nowAndSoon.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
