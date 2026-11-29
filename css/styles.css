@@ -7450,6 +7450,9 @@ tr.row-type-execution td.sticky-col {
   vertical-align: top;
   overflow: hidden;
   word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .a3-corner-th,
@@ -7523,6 +7526,9 @@ tr.row-type-execution td.sticky-col {
   border-radius: 3px;
   padding: 0 2px;
   line-height: 1.25;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .a3-week-study-tag {
@@ -7534,6 +7540,9 @@ tr.row-type-execution td.sticky-col {
   border-radius: 3px;
   padding: 0 2px;
   line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .a3-cell {
@@ -7546,15 +7555,15 @@ tr.row-type-execution td.sticky-col {
 
 .a3-plan-pill {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 2px;
   margin-bottom: 2px;
-  padding: 1px 3px;
+  padding: 1.5px 3px;
   border-radius: 2px;
   background: var(--label-bg, #fff7ed);
   border: 0.5px solid rgba(15, 23, 42, 0.12);
   border-left: 2.5px solid var(--label-border, #ff751f);
-  font-size: 5.8pt;
+  font-size: 5.7pt;
   line-height: 1.15;
   color: #0f172a;
 }
@@ -7565,12 +7574,15 @@ tr.row-type-execution td.sticky-col {
   border-radius: 50%;
   background: var(--label-border, #ff751f);
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .a3-plan-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .a3-act-card {
@@ -7584,21 +7596,25 @@ tr.row-type-execution td.sticky-col {
   line-height: 1.15;
 }
 
-.a3-act-title {
+.a3-act-title,
+.a3-card-title {
   font-family: var(--font-heading);
   font-size: 6.5pt;
   font-weight: 800;
   color: #0f172a;
   overflow-wrap: break-word;
+  word-break: normal;
   hyphens: auto;
   -webkit-hyphens: auto;
 }
 
-.a3-act-sub {
+.a3-act-sub,
+.a3-sub-item {
   font-size: 5.7pt;
   color: #334155;
   margin-top: 1px;
   overflow-wrap: break-word;
+  word-break: normal;
   hyphens: auto;
   -webkit-hyphens: auto;
 }
@@ -7974,6 +7990,25 @@ body.mode-edit .is-draggable-item:hover .drag-handle-grip {
   background: rgba(255, 117, 31, 0.11) !important;
   outline: 2.5px dashed var(--orange-500);
   outline-offset: -3px;
+}
+
+/* Finputsning: Aktivitetskort öppnat ovanpå skolans startsida ("Öppna i årsplaneringen →") */
+.modal-header-right-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.modal-plan-context-badge {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  font-weight: 800;
+}
+
+.btn-modal-open-in-plan {
+  white-space: nowrap;
 }
 
 @media print {

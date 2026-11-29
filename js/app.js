@@ -35,6 +35,7 @@
     expandedThemeIds: new Set(['kb-main-act-ht-2', 'gb-main-act-ht-2']),
 
     // Tillstånd för öppet Aktivitetskort (Modal 1)
+    modalPlanId: null,
     currentModalActivityId: null,
     currentModalTermDraft: 'ht',
     isMultiActivityDraft: false,
@@ -247,6 +248,8 @@
     // Modal 1: Aktivitetskort
     els.activityModalBackdrop = document.getElementById('activity-modal-backdrop');
     els.activityModal = document.getElementById('activity-modal');
+    els.modalPlanContextBadge = document.getElementById('modal-plan-context-badge');
+    els.btnModalOpenInPlan = document.getElementById('btn-modal-open-in-plan');
     els.modalLabelBadge = document.getElementById('modal-label-badge');
     els.modalStatusBadge = document.getElementById('modal-status-badge');
     els.modalCategoryBadge = document.getElementById('modal-category-badge');
@@ -999,6 +1002,7 @@
 
     // --- Aktivitetskort Modal ---
     els.btnCloseActivityModal.addEventListener('click', closeActivityModal);
+    els.btnModalOpenInPlan.addEventListener('click', handleOpenActivityInPlanWorkspace);
     els.btnReadClose.addEventListener('click', closeActivityModal);
     els.btnPrintActivity.addEventListener('click', handlePrintActivityFromModal);
     els.btnCancelActivity.addEventListener('click', closeActivityModal);
@@ -1530,8 +1534,7 @@
 
   function openActivityFromSchoolOverview(planId, activityId, subIndex = 0) {
     if (!planId || !activityId) return;
-    appState.currentPlanId = planId;
-    openActivityModal(activityId, subIndex || 0);
+    openActivityModal(activityId, subIndex || 0, planId);
   }
 
   function renderSchoolOverviewView(school) {
@@ -1817,6 +1820,16 @@
     return window.DataService.plans.getPlanById(appState.currentPlanId);
   }
 
+  function getModalPlanId() {
+    return appState.modalPlanId || appState.currentPlanId || null;
+  }
+
+  function getModalPlan() {
+    const planId = getModalPlanId();
+    if (!planId) return null;
+    return window.DataService.plans.getPlanById(planId);
+  }
+
   /**
    * Beräknar kalenderåret automatiskt utifrån planeringens läsår (t.ex. "2026/2027"):
    * - Hösttermin ('ht') är alltid startåret (2026)
@@ -1867,9 +1880,13 @@
     if (shouldRender && appState.currentSchoolId) {
       renderAuthenticatedApp();
 
-      // Om ett aktivitetskort redan är öppet, uppdatera dess vy direkt (behåll aktiv flik)
+      // Om ett aktivitetskort redan är öppet, uppdatera dess vy direkt (behåll aktiv flik & modalPlanId)
       if (!els.activityModalBackdrop.hidden && appState.currentModalActivityId) {
-        openActivityModal(appState.currentModalActivityId, appState.activeSubIndex);
+        openActivityModal(
+          appState.currentModalActivityId,
+          appState.activeSubIndex,
+          appState.modalPlanId
+        );
       }
 
       // Om Läsårstider & lov-modalen är öppen, växla den direkt mellan läs- och redigeringsläge
@@ -2368,37 +2385,75 @@
   }
 
   /**
-   * Öppnar rätt läsårsplanering, växlar till aktivitetens termin vid behov
-   * och öppnar aktivitetskortet (på rätt delaktivitetsflik) med 1 klick från startsidans sökresultat.
+   * Öppnar aktivitetskortet (Modal 1) direkt ovanpå skolans startsida (från "Nu och snart"
+   * eller startsidans sökfält) utan att lämna startsidan. Användaren kan vid behov klicka
+   * på "Öppna i årsplaneringen →" inuti kortet för att hoppa in i planeringen.
    */
   function openActivityFromDashboardSearch(hit) {
     if (!hit || !hit.planId || !hit.activityId) return;
     const plan = window.DataService.plans.getPlanById(hit.planId);
     if (!plan) return;
 
-    if (hit.term && hit.term !== plan.selectedTerm) {
+    closeFabMenu();
+    openActivityModal(hit.activityId, hit.subActivityIndex || 0, plan.id);
+  }
+
+  /**
+   * Öppnar rätt läsårsplanering (och växlar till aktivitetens termin samt scrollar till
+   * rätt vecka) när användaren klickar på "Öppna i årsplaneringen →" i ett aktivitetskort
+   * som öppnats ovanpå skolans startsida eller Samlad skolvy.
+   */
+  function handleOpenActivityInPlanWorkspace() {
+    const planId = getModalPlanId();
+    const activityId = appState.currentModalActivityId;
+    if (!planId) return;
+
+    const plan = window.DataService.plans.getPlanById(planId);
+    if (!plan) return;
+
+    const activity = activityId
+      ? window.DataService.activities.getActivityById(planId, activityId)
+      : null;
+
+    closeActivityModal();
+
+    if (
+      activity &&
+      activity.term &&
+      plan.selectedTerm !== 'full' &&
+      activity.term !== plan.selectedTerm
+    ) {
       const { htYear, vtYear } = window.DateUtils.parseAcademicYear(
         plan.academicYear,
         plan.selectedYear || 2026
       );
       window.DataService.plans.updatePlan(plan.id, {
-        selectedTerm: hit.term,
-        selectedYear: hit.term === 'ht' ? htYear : vtYear
+        selectedTerm: activity.term,
+        selectedYear: activity.term === 'vt' ? vtYear : htYear
       });
     }
 
-    closeFabMenu();
-    appState.currentPlanId = plan.id;
-    appState.isFileLibraryOpen = false;
-    appState.listCategoryFilter = 'all';
-    appState.listLabelFilter = 'all';
-    appState.planSearchQuery = '';
-    if (hit.isMultiActivity) {
-      appState.expandedThemeIds.add(hit.activityId);
+    if (activity && activity.isMultiActivity) {
+      appState.expandedThemeIds.add(activity.id);
     }
 
-    renderAuthenticatedApp();
-    openActivityModal(hit.activityId, hit.subActivityIndex || 0);
+    openPlanWorkspace(plan.id);
+
+    // Scrolla smidigt till rätt veckokolumn i översiktsvyn
+    if (activity && els.timelineThead && els.timelineScrollContainer) {
+      const actTerm = activity.term === 'vt' ? 'vt' : 'ht';
+      const targetCol = els.timelineThead.querySelector(
+        `th[data-week-key="${actTerm}-${activity.executionWeek}"]`
+      );
+      if (targetCol) {
+        const stickyWidth = 230;
+        const offsetLeft = targetCol.offsetLeft - stickyWidth - 24;
+        els.timelineScrollContainer.scrollTo({
+          left: Math.max(0, offsetLeft),
+          behavior: 'smooth'
+        });
+      }
+    }
   }
 
   // --- Modal 5: Skapa / Redigera läsårsplanering ---
@@ -5249,7 +5304,7 @@
   // =========================================================================
 
   function getActiveTermWeeks() {
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     const modalTerm = appState.currentModalTermDraft === 'vt' ? 'vt' : 'ht';
     if (!plan) {
       return window.DateUtils.generateTermWeeks(modalTerm, 2026).weeks;
@@ -5385,7 +5440,7 @@
    */
   function updateActivityCalendarWarnings() {
     if (!window.SchoolCalendar || !window.DataService.calendar) return;
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     if (!plan) return;
 
     const calConfig = window.DataService.calendar.getCalendar(
@@ -5428,11 +5483,10 @@
     selectedEndWeek,
     selectedPlanWeek
   ) {
-    if (!appState.currentPlanId) return;
-    const plan = getActivePlan();
-    const selectableRows = window.DataService.plans.getSelectableRowsForPlan(
-      appState.currentPlanId
-    );
+    const planId = getModalPlanId();
+    if (!planId) return;
+    const plan = getModalPlan();
+    const selectableRows = window.DataService.plans.getSelectableRowsForPlan(planId);
     const { weeks } = plan
       ? getTermWeekDataForPlan(plan, term)
       : window.DateUtils.generateTermWeeks(term, year);
@@ -5885,13 +5939,19 @@
 
   /**
    * Öppnar ett befintligt aktivitetskort (i Läsläge eller Redigeringsläge).
+   * Kan öppnas både inifrån en planering och direkt ovanpå skolans startsida / Samlad skolvy
+   * genom att skicka med `planIdOverride` (lagras i `appState.modalPlanId`).
    */
-  function openActivityModal(activityId, initialSubIndex = 0) {
-    if (!appState.currentPlanId) return;
-    const activity = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
-      activityId
-    );
+  function openActivityModal(activityId, initialSubIndex = 0, planIdOverride = null) {
+    if (planIdOverride) {
+      appState.modalPlanId = planIdOverride;
+    } else if (!appState.modalPlanId) {
+      appState.modalPlanId = appState.currentPlanId;
+    }
+
+    const planId = getModalPlanId();
+    if (!planId) return;
+    const activity = window.DataService.activities.getActivityById(planId, activityId);
     if (!activity) return;
 
     appState.currentModalActivityId = activity.id;
@@ -5899,13 +5959,29 @@
     appState.isMultiActivityDraft = Boolean(activity.isMultiActivity);
     appState.activeSubIndex = initialSubIndex || 0;
 
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     const term = activity.term === 'vt' ? 'vt' : 'ht';
     const year = getCalendarYearForPlan(plan, term);
     const { weeks } = plan
       ? getTermWeekDataForPlan(plan, term)
       : window.DateUtils.generateTermWeeks(term, year);
-    const rows = window.DataService.plans.getRowsForPlan(appState.currentPlanId);
+    const rows = window.DataService.plans.getRowsForPlan(planId);
+
+    // Visa planeringskontext och knappen "Öppna i årsplaneringen →" när modalen öppnats ovanpå startsidan / Samlad skolvy
+    const isOpenedOutsidePlan = Boolean(appState.modalPlanId && !appState.currentPlanId && plan);
+    if (els.btnModalOpenInPlan) {
+      els.btnModalOpenInPlan.hidden = !isOpenedOutsidePlan;
+      if (isOpenedOutsidePlan) {
+        els.btnModalOpenInPlan.title = `Öppna i ${plan.name} (${plan.academicYear})`;
+      }
+    }
+    if (els.modalPlanContextBadge) {
+      els.modalPlanContextBadge.hidden = !isOpenedOutsidePlan;
+      if (isOpenedOutsidePlan) {
+        els.modalPlanContextBadge.textContent = `📋 ${plan.name}`;
+        els.modalPlanContextBadge.title = `Tillhör planeringen ${plan.name} (${plan.academicYear})`;
+      }
+    }
 
     const rowObj = rows.find((r) => r.id === activity.rowId);
     const rowName = rowObj ? rowObj.name : 'Att genomföra';
@@ -6201,7 +6277,7 @@
   }
 
   function handleModalTermSelectChange() {
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     if (!plan || !els.selectActTerm) return;
     const newTerm = els.selectActTerm.value === 'vt' ? 'vt' : 'ht';
     appState.currentModalTermDraft = newTerm;
@@ -6236,9 +6312,12 @@
     const plan = getActivePlan();
     if (!plan) return;
 
+    appState.modalPlanId = plan.id;
     appState.currentModalActivityId = null;
     appState.isMultiActivityDraft = false;
     appState.activeSubIndex = 0;
+    if (els.btnModalOpenInPlan) els.btnModalOpenInPlan.hidden = true;
+    if (els.modalPlanContextBadge) els.modalPlanContextBadge.hidden = true;
 
     const term =
       prefill.term === 'vt'
@@ -6333,10 +6412,10 @@
     closeManageTemplatesModal();
     els.activityModalBackdrop.hidden = true;
     els.activityModal?.classList.remove('is-edit-layout');
+    if (els.btnModalOpenInPlan) els.btnModalOpenInPlan.hidden = true;
+    if (els.modalPlanContextBadge) els.modalPlanContextBadge.hidden = true;
     appState.currentModalActivityId = null;
-    if (appState.isSchoolOverviewOpen) {
-      appState.currentPlanId = null;
-    }
+    appState.modalPlanId = null;
     syncBodyScrollLock();
   }
 
@@ -6520,9 +6599,10 @@
   }
 
   function persistAttachmentsImmediatelyIfExisting() {
-    if (!appState.currentPlanId || !appState.currentModalActivityId) return;
+    const planId = getModalPlanId();
+    if (!planId || !appState.currentModalActivityId) return;
     const existing = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
+      planId,
       appState.currentModalActivityId
     );
     if (!existing) return;
@@ -6548,7 +6628,7 @@
       existing.attachments = appState.draftAttachments.map((a) => ({ ...a }));
     }
 
-    window.DataService.activities.saveActivity(appState.currentPlanId, existing);
+    window.DataService.activities.saveActivity(planId, existing);
     renderAuthenticatedApp();
   }
 
@@ -6784,9 +6864,10 @@
   }
 
   function persistChecklistImmediatelyIfExisting() {
-    if (!appState.currentPlanId || !appState.currentModalActivityId) return;
+    const planId = getModalPlanId();
+    if (!planId || !appState.currentModalActivityId) return;
     const existing = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
+      planId,
       appState.currentModalActivityId
     );
     if (!existing) return;
@@ -6813,7 +6894,7 @@
       existing.attachments = appState.draftAttachments.map((a) => ({ ...a }));
     }
 
-    window.DataService.activities.saveActivity(appState.currentPlanId, existing);
+    window.DataService.activities.saveActivity(planId, existing);
     renderAuthenticatedApp();
   }
 
@@ -6821,7 +6902,8 @@
     if (e && typeof e.preventDefault === 'function') {
       e.preventDefault();
     }
-    if (!appState.isEditMode || !appState.currentPlanId) return;
+    const planId = getModalPlanId();
+    if (!appState.isEditMode || !planId) return;
 
     if (
       document.activeElement === els.inputNewCheckText ||
@@ -6851,7 +6933,7 @@
       syncCurrentSubactivityFromInputs();
     }
 
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     const execWeek = Number(els.selectActExecWeek.value);
     const endWeek = appState.isMultiActivityDraft
       ? Math.max(execWeek, Number(els.selectActEndWeek.value) || execWeek)
@@ -6906,7 +6988,7 @@
     };
 
     const isNew = !appState.currentModalActivityId;
-    const saved = window.DataService.activities.saveActivity(appState.currentPlanId, payload);
+    const saved = window.DataService.activities.saveActivity(planId, payload);
     if (saved && saved.isMultiActivity) {
       appState.expandedThemeIds.add(saved.id);
     }
@@ -6917,11 +6999,12 @@
   }
 
   function handleDeleteActivity() {
-    if (!appState.isEditMode || !appState.currentPlanId || !appState.currentModalActivityId) {
+    const planId = getModalPlanId();
+    if (!appState.isEditMode || !planId || !appState.currentModalActivityId) {
       return;
     }
     const act = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
+      planId,
       appState.currentModalActivityId
     );
     const title = act ? act.title : 'aktiviteten';
@@ -6947,7 +7030,7 @@
     }
 
     window.DataService.activities.deleteActivity(
-      appState.currentPlanId,
+      planId,
       appState.currentModalActivityId,
       { keepAttachmentsInPlan }
     );
@@ -7298,7 +7381,7 @@
     if (appState.isMultiActivityDraft) {
       syncCurrentSubactivityFromInputs();
     }
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     const execWeek =
       Number(els.selectActExecWeek?.value) || existingActivity?.executionWeek || 36;
     const endWeek = appState.isMultiActivityDraft
@@ -7486,7 +7569,7 @@
   function populateCopyPlacementForSelectedTarget() {
     const targetPlanId = els.selectCopyTargetPlan.value;
     const snap = appState.copyModalDraftSnapshot;
-    const sourcePlan = getActivePlan();
+    const sourcePlan = getModalPlan();
 
     if (!targetPlanId || !snap || !sourcePlan) {
       if (els.copyPlacementSection) els.copyPlacementSection.hidden = true;
@@ -7717,17 +7800,18 @@
   }
 
   function openCopyActivityModal() {
+    const modalPlanId = getModalPlanId();
     if (
       !appState.isEditMode ||
       !appState.currentSchoolId ||
-      !appState.currentPlanId ||
+      !modalPlanId ||
       !appState.currentModalActivityId
     ) {
       return;
     }
 
     const existing = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
+      modalPlanId,
       appState.currentModalActivityId
     );
     if (!existing) return;
@@ -7747,7 +7831,7 @@
         academicYear: 'all',
         sortBy: 'created_desc'
       })
-      .filter((p) => p.id !== appState.currentPlanId);
+      .filter((p) => p.id !== modalPlanId);
 
     els.selectCopyTargetPlan.innerHTML = '';
 
@@ -7798,7 +7882,8 @@
 
   async function handleCopyActivitySubmit(e) {
     e.preventDefault();
-    if (!appState.isEditMode || !appState.currentPlanId || !appState.currentModalActivityId) {
+    const modalPlanId = getModalPlanId();
+    if (!appState.isEditMode || !modalPlanId || !appState.currentModalActivityId) {
       return;
     }
 
@@ -7810,7 +7895,7 @@
     }
 
     const existing = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
+      modalPlanId,
       appState.currentModalActivityId
     );
     const draftSnapshot =
@@ -7842,7 +7927,7 @@
 
     try {
       const result = await window.DataService.activities.copyActivityToPlan(
-        appState.currentPlanId,
+        modalPlanId,
         draftSnapshot,
         targetPlanId,
         {
@@ -7924,7 +8009,7 @@
 
   async function handleActivityTemplateSelectChange() {
     const templateId = els.selectActivityTemplate.value;
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     if (!plan) return;
 
     const term =
@@ -8837,11 +8922,12 @@
   }
 
   function handlePrintActivityFromModal() {
-    if (!appState.currentPlanId || !appState.currentModalActivityId) return;
+    const modalPlanId = getModalPlanId();
+    if (!modalPlanId || !appState.currentModalActivityId) return;
     const school = getActiveSchool();
-    const plan = getActivePlan();
+    const plan = getModalPlan();
     const activity = window.DataService.activities.getActivityById(
-      appState.currentPlanId,
+      modalPlanId,
       appState.currentModalActivityId
     );
     if (!plan || !activity || !els.printSheetContainer) return;
@@ -8914,33 +9000,41 @@
     if (document.body.classList.contains('is-printing') && els.printSheetContainer && !els.printSheetContainer.hidden) {
       return;
     }
+    const school = getActiveSchool();
+
+    if (
+      els.activityModalBackdrop &&
+      !els.activityModalBackdrop.hidden &&
+      appState.currentModalActivityId &&
+      els.printSheetContainer
+    ) {
+      const modalPlan = getModalPlan();
+      if (modalPlan) {
+        if (window.PrintPoster && typeof window.PrintPoster.resetDynamicPageStyle === 'function') {
+          window.PrintPoster.resetDynamicPageStyle();
+        }
+        const activity = window.DataService.activities.getActivityById(
+          modalPlan.id,
+          appState.currentModalActivityId
+        );
+        if (activity) {
+          els.printSheetContainer.innerHTML = buildActivityPrintHtml(school, modalPlan, activity);
+          els.printSheetContainer.hidden = false;
+          document.body.classList.add('is-printing');
+          document.body.dataset.printMode = 'activity';
+          return;
+        }
+      }
+    }
+
     if (appState.isFileLibraryOpen || appState.isSchoolOverviewOpen) {
       return;
     }
-    const school = getActiveSchool();
     const plan = getActivePlan();
     if (!plan || !els.printSheetContainer) return;
 
     if (window.PrintPoster && typeof window.PrintPoster.resetDynamicPageStyle === 'function') {
       window.PrintPoster.resetDynamicPageStyle();
-    }
-
-    if (
-      els.activityModalBackdrop &&
-      !els.activityModalBackdrop.hidden &&
-      appState.currentModalActivityId
-    ) {
-      const activity = window.DataService.activities.getActivityById(
-        plan.id,
-        appState.currentModalActivityId
-      );
-      if (activity) {
-        els.printSheetContainer.innerHTML = buildActivityPrintHtml(school, plan, activity);
-        els.printSheetContainer.hidden = false;
-        document.body.classList.add('is-printing');
-        document.body.dataset.printMode = 'activity';
-        return;
-      }
     }
 
     const viewMode = appState.activeView === 'list' ? 'list' : 'overview';

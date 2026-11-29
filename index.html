@@ -343,10 +343,11 @@
       </div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- VY A: SKOLANS STARTSIDA (Översikt över skolans läsårsplaneringar)   -->
-    <!-- =================================================================== -->
-    <main id="view-school-dashboard" class="app-main">
+    <main class="app-main-shell">
+      <!-- =================================================================== -->
+      <!-- VY A: SKOLANS STARTSIDA (Översikt över skolans läsårsplaneringar)   -->
+      <!-- =================================================================== -->
+      <section id="view-school-dashboard" class="app-main" aria-label="Skolans läsårsplaneringar">
       <div class="dashboard-toolbar">
         <div class="dashboard-title-block">
           <div class="dashboard-title-row">
@@ -450,7 +451,7 @@
         <div id="school-activity-search-results" class="school-activity-search-results" hidden>
           <div class="school-search-results-top">
             <span id="school-search-results-summary" class="school-search-results-summary">0 träffar</span>
-            <span class="school-search-results-hint">Klicka på en träff för att öppna planeringen och aktiviteten direkt</span>
+            <span class="school-search-results-hint">Klicka på en träff för att öppna aktivitetskortet direkt</span>
           </div>
           <div id="school-search-results-list" class="school-search-results-list"></div>
         </div>
@@ -467,12 +468,12 @@
           Återställ förifylld exempeldata för alla skolor
         </button>
       </div>
-    </main>
+    </section>
 
     <!-- =================================================================== -->
     <!-- VY B: ÖPPNAD PLANERING (Horisontell Översiktsvy & Kronologisk Listvy)-->
     <!-- =================================================================== -->
-    <main id="view-plan-workspace" class="app-main" hidden>
+    <section id="view-plan-workspace" class="app-main" aria-label="Öppnad läsårsplanering" hidden>
       <!-- Gemensam sök-/ansvarigfilterrad & A4-utskriftsknapp för både Översiktsvy och Listvy (Steg 3) -->
       <div class="plan-workspace-filter-bar" role="region" aria-label="Sök i planeringen och skriv ut">
         <div class="plan-search-wrap">
@@ -714,12 +715,12 @@
           <span class="fab-label">Lägg till</span>
         </button>
       </div>
-    </main>
+    </section>
 
     <!-- =================================================================== -->
     <!-- VY D: SAMLAD SKOLVY (Planeringslager & belastningsindikator – C2)   -->
     <!-- =================================================================== -->
-    <main id="view-school-overview" class="app-main" hidden>
+    <section id="view-school-overview" class="app-main" aria-label="Samlad skolvy" hidden>
       <div class="so-top-bar">
         <div class="so-top-left">
           <button
@@ -820,12 +821,12 @@
           </table>
         </div>
       </div>
-    </main>
+    </section>
 
     <!-- =================================================================== -->
     <!-- VY C: SEPARAT SÖKBART FILBIBLIOTEK (Huvudvy eller Modal-överlägg)   -->
     <!-- =================================================================== -->
-    <main id="view-file-library" class="app-main" hidden>
+    <section id="view-file-library" class="app-main" aria-label="Skolans Filbibliotek" hidden>
       <div class="file-library-surface">
         <div class="dashboard-toolbar file-library-toolbar">
           <div class="dashboard-title-block">
@@ -989,6 +990,7 @@
           <div id="library-list-container" class="library-list-container"></div>
         </section>
       </div>
+    </section>
     </main>
   </div>
 
@@ -1005,18 +1007,30 @@
     >
       <div class="modal-header">
         <div class="modal-header-badges">
+          <span id="modal-plan-context-badge" class="badge modal-plan-context-badge" hidden></span>
           <span id="modal-label-badge" class="badge activity-label-pill">Tradition</span>
           <span id="modal-status-badge" class="badge status-badge status-planned">Planerad</span>
           <span id="modal-category-badge" class="badge badge-blue">Att genomföra</span>
           <span id="modal-type-badge" class="badge badge-theme" hidden>Tema • Flera aktiviteter</span>
           <span id="modal-term-badge" class="badge badge-neutral">Hösttermin</span>
         </div>
-        <button type="button" id="btn-close-activity-modal" class="modal-close-btn" aria-label="Stäng fönster">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <div class="modal-header-right-actions">
+          <button
+            type="button"
+            id="btn-modal-open-in-plan"
+            class="btn btn-secondary-blue btn-sm btn-modal-open-in-plan"
+            title="Öppna denna aktivitet i årsplaneringen"
+            hidden
+          >
+            <span>Öppna i årsplaneringen →</span>
+          </button>
+          <button type="button" id="btn-close-activity-modal" class="modal-close-btn" aria-label="Stäng fönster">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- LÄSLÄGE-VY INUTI AKTIVITETSKORTET -->
